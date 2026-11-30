@@ -1,0 +1,75 @@
+@page "/clinical-workflow"
+<PageTitle>Doctor &amp; Clinical Journey | HeapCare</PageTitle>
+<main class="clinical-page">
+    <section class="page-hero clinical-hero">
+        <div class="container">
+            <span class="section-kicker">CONNECTED CLINICAL CARE</span>
+            <h1>A clear journey from <span>consultation to continuity.</span></h1>
+            <p>HeapCare’s target clinical experience connects the doctor, patient chart, signed prescriptions, diagnostics, pharmacy and follow-up—with a clear responsibility for each team.</p>
+            <div class="clinical-status-line"><span class="status-chip building">Future-state workflow</span><span class="clinical-status-copy">Illustrative roadmap · not all capabilities are available today</span></div>
+        </div>
+    </section>
+
+    <section class="section">
+        <div class="container">
+            <div class="clinical-current-state">
+                <strong>What exists today</strong>
+                <p>The authenticated ClinicalUser role and OPD encounter foundation support scoped queue access, linked-patient identity confirmation, clinical note draft/sign, close and append-only amendment. A verified doctor-profile link, credential/privilege workflow, longitudinal Patient Chart, diagnosis catalogue, e-prescriptions, pharmacy fulfilment and MAR are planned—not live in the current build.</p>
+            </div>
+            <div class="section-heading">
+                <span class="section-kicker">THE DOCTOR JOURNEY</span>
+                <h2>One consultation, <span>clear clinical hand-offs.</span></h2>
+                <p>Example: Dr. Ananya Deshmukh sees Mrs. Meera Kulkarni at a fictional hospital in Akola. The flow below describes the intended end state.</p>
+            </div>
+            <div class="clinical-flow" role="list" aria-label="Target doctor journey">
+                <article class="clinical-flow-card" role="listitem"><span>01 · SIGN IN</span><h3>Doctor identity</h3><p>Personal OIDC account linked to a verified staff/provider profile and active hospital-specific privilege.</p><small>Planned</small></article>
+                <article class="clinical-flow-card" role="listitem"><span>02 · WORKLIST</span><h3>Assigned patients</h3><p>Appointments, queue tokens, in-progress consultations, outstanding results and follow-ups for assigned scope.</p><small>Current queue foundation · expanded dashboard planned</small></article>
+                <article class="clinical-flow-card" role="listitem"><span>03 · PATIENT</span><h3>Confirm identity</h3><p>Open the patient through an authorized appointment, queue or encounter and confirm identity before viewing clinical content.</p><small>Identity confirmation foundation exists · Patient Chart planned</small></article>
+                <article class="clinical-flow-card" role="listitem"><span>04 · CONSULT</span><h3>Assess &amp; document</h3><p>Review permitted history, record complaint/examination/assessment, select approved diagnosis and sign the encounter.</p><small>OPD note/sign foundation exists · diagnosis catalogue planned</small></article>
+                <article class="clinical-flow-card" role="listitem"><span>05 · PRESCRIBE</span><h3>Review &amp; sign</h3><p>Create a structured prescription from the approved medicine catalogue, review it and sign with attributable clinician identity.</p><small>Planned</small></article>
+                <article class="clinical-flow-card" role="listitem"><span>06 · FOLLOW UP</span><h3>Care continuity</h3><p>Send to pharmacy and diagnostic worklists, review returned statuses/results and record follow-up or referral.</p><small>Planned</small></article>
+            </div>
+            <div class="clinical-diagram-caption">Illustrative sequence. Prescribing is clinician-authored; HeapCare must not autonomously diagnose, select medicines or calculate treatment.</div>
+        </div>
+    </section>
+
+    <section class="section section-dark">
+        <div class="container">
+            <span class="section-kicker light">SEPARATE TEAM RESPONSIBILITIES</span>
+            <h2>Orders move between teams. <span>Authority does not.</span></h2>
+            <div class="clinical-handoff-grid">
+                <article><span class="handoff-label">MEDICATION PATH</span><h3>Doctor → Pharmacy → Patient</h3><p>The doctor authors and signs. A pharmacist validates, dispenses or records partial fulfilment. Dispensing status is not editable by the doctor as a stock transaction.</p></article>
+                <article><span class="handoff-label">DIAGNOSTIC PATH</span><h3>Doctor → Lab / Radiology → Doctor</h3><p>The doctor places an approved order. Authorized staff process and validate the result. The doctor reviews it and documents the clinical response.</p></article>
+                <article><span class="handoff-label">NURSING PATH</span><h3>Doctor order → Nursing MAR</h3><p>Medication administration is a separate nursing record. A signed prescription does not prove the medicine was administered.</p></article>
+            </div>
+        </div>
+    </section>
+
+    <section class="section">
+        <div class="container">
+            <div class="section-heading">
+                <span class="section-kicker">THE PEOPLE BEHIND CARE</span>
+                <h2>Every user has a <span>clear responsibility.</span></h2>
+                <p>Specialist workspaces are introduced only after the relevant clinical owner, permissions, workflow and data lifecycle are approved.</p>
+            </div>
+            <div class="clinical-role-grid">
+                <article><h3>Doctor / Consultant</h3><p>Consultation, approved diagnoses, signed prescriptions/orders and follow-up within verified privileges.</p></article>
+                <article><h3>Nurse</h3><p>Observations, nursing documentation, care plans, hand-over and future medication administration.</p></article>
+                <article><h3>Pharmacist</h3><p>Prescription validation, dispensing, partial fulfilment, returns and medicine stock traceability.</p></article>
+                <article><h3>Lab / Radiology</h3><p>Authorized worklists, specimen or imaging processing, validation and result publication.</p></article>
+                <article><h3>Reception</h3><p>Patient registration, appointment, arrival and queue operations—not clinical note access by default.</p></article>
+                <article><h3>Hospital administration</h3><p>Organization/facility setup and access delegation without implicit clinical authority.</p></article>
+            </div>
+        </div>
+    </section>
+
+    <section class="section">
+        <div class="container clinical-next">
+            <div><span class="section-kicker">PRODUCT GOVERNANCE</span><h2>Designed with clinical safety and accountability.</h2><p>Individual identities, verified professional profiles, active hospital privileges, scoped patient access, immutable signed records and separate prescribing/dispensing/administration lifecycles are core requirements—not optional UI polish.</p></div>
+            <div class="clinical-actions">
+                <a class="btn btn-primary" href="https://github.com/HeapCare/HeapCare.Doc/blob/main/product/workflows/doctor-login-consultation-and-prescribing.md" target="_blank" rel="noopener noreferrer">Read detailed doctor workflow →</a>
+                <a class="text-link" href="https://github.com/HeapCare/HeapCare.Doc/blob/main/product/blueprint-v1.md" target="_blank" rel="noopener noreferrer">Read the full product blueprint</a>
+            </div>
+        </div>
+    </section>
+</main>

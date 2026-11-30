@@ -13,3 +13,20 @@
 @media(max-width:900px){.principle-grid{grid-template-columns:repeat(2,1fr)}.tech-grid{grid-template-columns:repeat(2,1fr)}.split-heading,.architecture-panel{grid-template-columns:1fr;gap:25px}.architecture-panel{padding:28px}.cta-inner{align-items:flex-start;flex-direction:column}.footer-main{grid-template-columns:1fr 1fr}.footer-brand{grid-column:1/-1}}
 @media(max-width:700px){.container{width:min(100% - 32px,1160px)}.heapcare-appbar{height:66px;padding:0 12px}.desktop-nav{display:none}.mobile-menu{display:block}.hero{padding:72px 0 48px;min-height:0}.hero h1{letter-spacing:-1.5px}.hero-lead{font-size:15px}.hero-visual{margin-top:38px}.visual-top{padding:0 12px}.visual-label{display:none}.visual-body{min-height:0}.visual-sidebar{width:42px;gap:14px}.visual-main{padding:18px 12px}.visual-heading strong{font-size:18px}.visual-stats{gap:6px}.visual-stats div{padding:9px 7px}.visual-stats b{font-size:18px}.visual-stats span,.visual-stats small{font-size:8px}.visual-flow{display:grid;grid-template-columns:1fr 1fr}.visual-flow i{display:none}.flow-node{padding:9px}.section{padding:62px 0}.section-heading h2,.split-heading h2,.architecture-panel h2,.closing-cta h2{letter-spacing:-1px}.principle-grid,.module-preview,.catalogue-grid,.future-grid,.tech-grid{grid-template-columns:1fr}.principle-card{min-height:0}.page-hero{padding:64px 0 45px}.page-hero h1{letter-spacing:-1.2px}.catalogue-meta{align-items:flex-start;flex-direction:column}.catalogue-card{padding:20px}.tech-card{min-height:0}.closing-inline{align-items:flex-start;flex-direction:column}.closing-inline h2{font-size:28px}.footer-main{grid-template-columns:1fr 1fr;gap:28px}.footer-bottom{flex-direction:column}.cta-actions{width:100%}.btn{min-height:44px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+
+
+/* Public doctor and care-team journey */
+.clinical-journey-preview{background:linear-gradient(180deg,#f6fbfc,#fff)}
+.clinical-flow-preview{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px;margin:30px 0 20px}
+.clinical-flow-step{position:relative;display:flex;flex-direction:column;gap:9px;min-height:168px;padding:17px;background:#fff;border:1px solid #d9e5eb;border-radius:14px;box-shadow:0 8px 22px rgba(16,36,58,.05)}
+.clinical-flow-step:not(:last-child):after{content:"→";position:absolute;right:-13px;top:44%;z-index:2;color:#188d97;font-weight:900}
+.clinical-flow-step>span{font-size:10px;letter-spacing:1.2px;color:#248c9e;font-weight:800}
+.clinical-flow-step b{font-size:15px;color:#10243a}
+.clinical-flow-step small{font-size:11px;line-height:1.5;color:#617588}
+.clinical-flow-step em{font-style:normal;align-self:flex-start;margin-top:auto}
+.clinical-preview-footer{display:flex;justify-content:space-between;align-items:center;gap:22px;padding:20px 22px;border:1px solid #d9e5eb;border-radius:14px;background:#f8fbfc}
+.clinical-preview-footer p{margin:0;max-width:720px;color:#516678;font-size:13px;line-height:1.65}
+.catalogue-footer-link{margin:16px 0 0;font-weight:700;font-size:13px}
+.catalogue-footer-link a{color:#087e83}
+@media(max-width:1050px){.clinical-flow-preview{grid-template-columns:repeat(3,minmax(0,1fr))}.clinical-flow-step:nth-child(3):after{display:none}}
+@media(max-width:700px){.clinical-flow-preview{grid-template-columns:1fr}.clinical-flow-step{min-height:0}.clinical-flow-step:after{display:none!important}.clinical-preview-footer{align-items:flex-start;flex-direction:column}}

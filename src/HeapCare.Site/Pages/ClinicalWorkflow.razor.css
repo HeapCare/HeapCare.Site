@@ -1,0 +1,28 @@
+.clinical-hero{background:linear-gradient(125deg,#10243a,#164b65);color:#fff}
+.clinical-hero h1{font-size:clamp(38px,5vw,64px);line-height:1.08;letter-spacing:-1.8px;max-width:850px;margin:18px 0}
+.clinical-hero h1 span{color:#72d7d1}
+.clinical-hero p{max-width:800px;color:#d1e1eb;font-size:17px;line-height:1.7}
+.clinical-status-line{display:flex;align-items:center;gap:12px;margin-top:24px;flex-wrap:wrap}
+.clinical-status-copy{font-size:12px;color:#d2e2ec}
+.clinical-current-state{padding:20px 22px;border:1px solid #d9e2e9;border-left:5px solid #c58b37;border-radius:12px;background:#fff;margin-bottom:48px}
+.clinical-current-state strong{color:#10243a}.clinical-current-state p{margin:7px 0 0;color:#526679;font-size:13px;line-height:1.7}
+.clinical-flow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:30px 0 14px}
+.clinical-flow-card{position:relative;background:#fff;border:1px solid #d9e4e9;border-radius:15px;padding:20px;min-height:185px;box-shadow:0 8px 20px rgba(16,36,58,.05)}
+.clinical-flow-card span{font-size:10px;letter-spacing:1.3px;color:#188c94;font-weight:800}
+.clinical-flow-card h3{color:#10243a;margin:10px 0 7px;font-size:18px}
+.clinical-flow-card p{color:#5b6f80;font-size:13px;line-height:1.6}
+.clinical-flow-card small{display:inline-block;margin-top:7px;padding:4px 9px;border-radius:30px;background:#eef3f5;color:#485d6e;font-size:10px;font-weight:700}
+.clinical-diagram-caption{font-size:12px;color:#63788a;margin-top:14px}
+.clinical-handoff-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:28px}
+.clinical-handoff-grid article{border:1px solid rgba(255,255,255,.2);border-radius:14px;padding:20px;background:rgba(255,255,255,.05)}
+.handoff-label{font-size:10px;letter-spacing:1.2px;color:#76dbd5;font-weight:800}
+.clinical-handoff-grid h3{color:#fff;font-size:19px;margin:12px 0}.clinical-handoff-grid p{color:#cfdee8;font-size:13px;line-height:1.65}
+.clinical-role-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}
+.clinical-role-grid article{border:1px solid #dce5ea;border-radius:13px;padding:18px;background:#fff}
+.clinical-role-grid h3{font-size:16px;color:#10243a}.clinical-role-grid p{font-size:13px;line-height:1.6;color:#5a6f81;margin-bottom:0}
+.clinical-next{display:grid;grid-template-columns:1.5fr .8fr;gap:36px;align-items:center;border:1px solid #dbe5ea;border-radius:18px;padding:30px}
+.clinical-next h2{color:#10243a;font-size:clamp(25px,3vw,36px);margin:12px 0}
+.clinical-next p{color:#586d7f;font-size:14px;line-height:1.7}
+.clinical-actions{display:flex;flex-direction:column;gap:16px;align-items:flex-start}
+@media(max-width:900px){.clinical-flow,.clinical-handoff-grid,.clinical-role-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.clinical-next{grid-template-columns:1fr}}
+@media(max-width:600px){.clinical-flow,.clinical-handoff-grid,.clinical-role-grid{grid-template-columns:1fr}.clinical-flow-card{min-height:0}.clinical-next{padding:22px}.clinical-hero h1{letter-spacing:-1px}}
