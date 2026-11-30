@@ -19,6 +19,7 @@ This is separate from the authenticated hospital workspace in HeapCare.Web. It d
 - `/` — platform overview, product principles and architecture summary.
 - `/features` — complete hospital module catalogue with implementation/planned status labels.
 - `/clinical-workflow` — public, illustrative doctor and care-team journey with diagrams and clear current/planned status labels.
+- `/hospital-journeys` — role-based journeys for organization administration, reception, patient/guardian, doctor, nursing, pharmacy, diagnostics, IPD, billing and follow-up; each section separates existing foundations from planned or gated capabilities.
 - `/technology` — technologies, frameworks, libraries, infrastructure, DevOps, observability and test tooling used across the HeapCare repositories.
 - `/about` — product vision and engineering principles.
 - `/contact` — product and technical inquiry information.
@@ -31,7 +32,7 @@ Restore and run `src/HeapCare.Site/HeapCare.Site.csproj` with `dotnet restore` a
 
 The public site is informational; it does not authenticate hospital users or expose patient data. The authenticated workspace is deployed and configured separately.
 
-Clinical journey content is a high-level future-state product explanation. Detailed role permissions, credential-review decisions and internal security controls remain in the restricted product/engineering workflow documentation. The public page explicitly distinguishes the current ClinicalUser OPD note foundation from planned doctor-profile verification, prescribing and pharmacy/diagnostic fulfilment.
+Clinical and hospital journey pages are high-level product explanations. They identify current foundations separately from future-state workflows. Detailed role permissions, credential-review decisions and internal security controls remain in the product/engineering workflow documentation. The public page explicitly distinguishes the current ClinicalUser OPD note foundation from planned doctor-profile verification, prescribing and pharmacy/diagnostic fulfilment.
 
 ## Container deployment
 
