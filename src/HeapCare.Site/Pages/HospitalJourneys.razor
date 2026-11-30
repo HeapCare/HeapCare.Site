@@ -1,0 +1,219 @@
+@page "/hospital-journeys"
+<PageTitle>Hospital User Journeys | HeapCare</PageTitle>
+<main class="journeys-page">
+    <section class="page-hero journeys-hero">
+        <div class="container">
+            <span class="section-kicker">HOSPITAL WORKFLOWS · ROLE BY ROLE</span>
+            <h1>One hospital journey.<br/><span>Clear work for every team.</span></h1>
+            <p>Explore how people across a hospital are intended to work together—from organization setup and reception to clinical care, diagnostics, pharmacy, inpatient services and billing.</p>
+            <div class="journeys-legend" aria-label="Delivery status legend">
+                <span class="journey-status foundation">Foundation implemented</span>
+                <span class="journey-status gated">Foundation / acceptance in progress</span>
+                <span class="journey-status planned">Planned / gated</span>
+            </div>
+            <p class="journeys-disclaimer">These are product journeys, not a statement that every capability is available today. Each section labels current foundations and planned work separately.</p>
+        </div>
+    </section>
+
+    <section class="section">
+        <div class="container">
+            <div class="section-heading">
+                <span class="section-kicker">THE END-TO-END EXPERIENCE</span>
+                <h2>From organization onboarding to <span>continuity of care.</span></h2>
+                <p>A representative fictional customer is Sunrise Health Group, operating Sunrise Multispeciality Hospital and two clinics in Maharashtra. Each facility has its own operational context and explicit access assignments.</p>
+            </div>
+            <ol class="journey-spine" aria-label="Target end-to-end hospital journey">
+                <li><span>01</span><b>Organization setup</b><small>Tenant · Hospitals · Departments · Access</small></li>
+                <li><span>02</span><b>Patient access</b><small>Registration · Appointment · Arrival</small></li>
+                <li><span>03</span><b>Care delivery</b><small>Queue · Doctor · Nursing</small></li>
+                <li><span>04</span><b>Service hand-offs</b><small>Pharmacy · Laboratory · Radiology</small></li>
+                <li><span>05</span><b>Hospital stay</b><small>IPD · Bed · Transfer · Discharge</small></li>
+                <li><span>06</span><b>Settlement & follow-up</b><small>Billing · Patient communication · Review</small></li>
+            </ol>
+            <p class="journey-note"><strong>Access principle:</strong> a user's job title does not grant access by itself. Every workspace and operation must be enforced by the API using an active identity, role assignment and the appropriate organization scope.</p>
+        </div>
+    </section>
+
+    <section class="section section-soft">
+        <div class="container">
+            <div class="section-heading">
+                <span class="section-kicker">ORGANIZATION & FRONT DESK</span>
+                <h2>Start with the <span>right patient and place.</span></h2>
+            </div>
+            <div class="journey-card-grid">
+                <article class="journey-card">
+                    <div class="journey-card-head"><span class="journey-index">01 · ORGANIZATION</span><span class="journey-status gated">Foundation / model in progress</span></div>
+                    <h3>Tenant & hospital administration</h3>
+                    <p>The customer account represents the hospital organization. It can operate one hospital or multiple hospitals, branches and clinics without turning each site into a separate customer.</p>
+                    <ol class="journey-steps">
+                        <li><b>Platform onboarding</b><small>Create the customer tenant and provision its first administrator.</small></li>
+                        <li><b>Organization setup</b><small>Configure hospitals, departments and operational structure.</small></li>
+                        <li><b>People & access</b><small>Invite users and assign roles with explicit tenant, hospital or department scope.</small></li>
+                        <li><b>Operate & review</b><small>Review access changes and audit history; separate administration from clinical access.</small></li>
+                    </ol>
+                    <p class="journey-current"><strong>Today:</strong> tenant lifecycle, hospital/department foundations and scoped role assignments exist. A first-class branch/campus/clinic site model and complete invitation/identity lifecycle remain outstanding.</p>
+                </article>
+
+                <article class="journey-card">
+                    <div class="journey-card-head"><span class="journey-index">02 · RECEPTION</span><span class="journey-status foundation">Foundation implemented</span></div>
+                    <h3>Reception & patient registration</h3>
+                    <p>A receptionist helps a patient enter the right hospital workflow without seeing more clinical information than their assignment allows.</p>
+                    <ol class="journey-steps">
+                        <li><b>Find or register</b><small>Search within the authorized hospital and review duplicate candidates.</small></li>
+                        <li><b>Confirm registration</b><small>Apply the hospital's MRN/UHID policy and capture required demographics.</small></li>
+                        <li><b>Book or walk in</b><small>Choose provider availability or create a walk-in visit.</small></li>
+                        <li><b>Check in & queue</b><small>Confirm arrival, allocate the queue token and track operational status.</small></li>
+                    </ol>
+                    <p class="journey-current"><strong>Today:</strong> patient registration, hospital-scoped search, duplicate review, MRN handling, appointments, walk-ins, check-in and queue foundations are implemented; end-user acceptance and broader scheduling improvements continue.</p>
+                </article>
+
+                <article class="journey-card">
+                    <div class="journey-card-head"><span class="journey-index">03 · PATIENT</span><span class="journey-status planned">Portal planned</span></div>
+                    <h3>Patient & guardian experience</h3>
+                    <p>Patients and authorized guardians should have a secure, understandable way to participate in care without inheriting hospital-staff permissions.</p>
+                    <ol class="journey-steps">
+                        <li><b>Verify access</b><small>Establish a trusted patient or guardian relationship and verify the permitted contact channel.</small></li>
+                        <li><b>Manage visits</b><small>Review appointments, confirmations, cancellations and follow-up instructions.</small></li>
+                        <li><b>View approved information</b><small>Access only records and reports released under hospital policy and consent.</small></li>
+                        <li><b>Stay connected</b><small>Manage reminders, communication preferences and authorized requests.</small></li>
+                    </ol>
+                    <p class="journey-current"><strong>Today:</strong> staff-facing patient identity and visit foundations exist. Patient/guardian portal, verified contact lifecycle, consent-aware sharing and self-service are planned and gated.</p>
+                </article>
+            </div>
+        </div>
+    </section>
+
+    <section class="section">
+        <div class="container">
+            <div class="section-heading">
+                <span class="section-kicker">CLINICAL CARE & SERVICE TEAMS</span>
+                <h2>Work passes between teams. <span>Responsibility stays explicit.</span></h2>
+            </div>
+            <div class="journey-card-grid">
+                <article class="journey-card">
+                    <div class="journey-card-head"><span class="journey-index">04 · DOCTOR</span><span class="journey-status planned">Doctor privileges & eRx planned</span></div>
+                    <h3>Doctor / consultant</h3>
+                    <p>Every doctor uses an individual login tied to a verified professional profile and approved, time-bounded hospital privileges.</p>
+                    <ol class="journey-steps">
+                        <li><b>Sign in & verify</b><small>Resolve the identity, profile, credential and active clinical privilege.</small></li>
+                        <li><b>Open assigned patient</b><small>Enter through an authorized appointment, queue or encounter and confirm identity.</small></li>
+                        <li><b>Consult & document</b><small>Review permitted chart sections, document the encounter and choose approved diagnoses.</small></li>
+                        <li><b>Prescribe & follow up</b><small>Author and sign approved orders, review results and plan follow-up.</small></li>
+                    </ol>
+                    <p class="journey-current"><strong>Today:</strong> the ClinicalUser OPD note/encounter foundation exists. Verified doctor profile linking, credential review, clinical privileges, longitudinal Patient Chart, e-prescribing and diagnostic orders are planned and gated.</p>
+                    <a class="journey-link" href="/clinical-workflow">Explore the detailed doctor journey →</a>
+                </article>
+
+                <article class="journey-card">
+                    <div class="journey-card-head"><span class="journey-index">05 · NURSING</span><span class="journey-status planned">Planned</span></div>
+                    <h3>Nurse / ward team</h3>
+                    <p>Nursing teams receive work only for their assigned clinical area and document care independently of prescribing authority.</p>
+                    <ol class="journey-steps">
+                        <li><b>Open assigned worklist</b><small>See patients in the assigned ward or department.</small></li>
+                        <li><b>Assess & observe</b><small>Record approved observations, vitals and nursing assessments.</small></li>
+                        <li><b>Deliver & document care</b><small>Maintain nursing notes and care plans; record medication administration in a separate MAR.</small></li>
+                        <li><b>Handover & escalate</b><small>Complete shift handover and route escalations through approved hospital policy.</small></li>
+                    </ol>
+                    <p class="journey-current"><strong>Today:</strong> the underlying IPD/bed foundation is partial. Nurse worklists, nursing notes, care plans, handover and medication administration are not delivered.</p>
+                </article>
+
+                <article class="journey-card">
+                    <div class="journey-card-head"><span class="journey-index">06 · PHARMACY</span><span class="journey-status planned">Planned</span></div>
+                    <h3>Pharmacist / dispensing</h3>
+                    <p>Pharmacists own dispensing and inventory actions. A signed prescription is an input to review—not an automatic stock issue.</p>
+                    <ol class="journey-steps">
+                        <li><b>Receive hand-off</b><small>Open a scoped, idempotent pharmacy work item for a signed prescription.</small></li>
+                        <li><b>Validate</b><small>Review the prescribed item against the approved catalogue and pharmacy process.</small></li>
+                        <li><b>Dispense</b><small>Record full or partial supply, batch and expiry details, or an exception/return.</small></li>
+                        <li><b>Reconcile stock</b><small>Update pharmacy inventory through its own audited movement workflow.</small></li>
+                    </ol>
+                    <p class="journey-current"><strong>Today:</strong> pharmacy catalogue, dispensing, stock, returns and prescription hand-off are planned; no pharmacy fulfilment workflow is live.</p>
+                </article>
+
+                <article class="journey-card">
+                    <div class="journey-card-head"><span class="journey-index">07 · DIAGNOSTICS</span><span class="journey-status planned">Planned</span></div>
+                    <h3>Laboratory & radiology</h3>
+                    <p>Diagnostic staff process authorized orders, preserve specimen or imaging traceability and validate results before clinician review.</p>
+                    <ol class="journey-steps">
+                        <li><b>Accept an order</b><small>Receive an authorized lab test or imaging request.</small></li>
+                        <li><b>Schedule & collect</b><small>Manage appointments, specimen identity, barcode or modality worklist.</small></li>
+                        <li><b>Process & validate</b><small>Record findings, perform quality review and escalate critical results.</small></li>
+                        <li><b>Publish & return</b><small>Release the approved report to authorized clinical users.</small></li>
+                    </ol>
+                    <p class="journey-current"><strong>Today:</strong> LIS, RIS/PACS, DICOM/HL7/FHIR integration, sample tracking and diagnostic result workflows are planned; no diagnostic module is live.</p>
+                </article>
+            </div>
+        </div>
+    </section>
+
+    <section class="section section-soft">
+        <div class="container">
+            <div class="section-heading">
+                <span class="section-kicker">INPATIENT & FINANCIAL OPERATIONS</span>
+                <h2>Manage a hospital stay and its <span>financial lifecycle.</span></h2>
+            </div>
+            <div class="journey-card-grid">
+                <article class="journey-card">
+                    <div class="journey-card-head"><span class="journey-index">08 · IPD</span><span class="journey-status gated">ADT foundation / acceptance pending</span></div>
+                    <h3>Admission, bed & discharge</h3>
+                    <p>Inpatient admission and movement should be explicit, auditable and safe under concurrent occupancy.</p>
+                    <ol class="journey-steps">
+                        <li><b>Admit</b><small>Validate an existing hospital patient registration and create the inpatient episode.</small></li>
+                        <li><b>Place</b><small>Find an eligible bed and record its current occupant.</small></li>
+                        <li><b>Transfer</b><small>Close the previous placement and open the next atomically within the approved hospital boundary.</small></li>
+                        <li><b>Cancel or discharge</b><small>Apply approved reasons, close occupancy and preserve the episode and movement history.</small></li>
+                    </ol>
+                    <p class="journey-current"><strong>Today:</strong> a technical ADT/bed persistence and service/API foundation is present, but role grants, hospital policy, cancellation/discharge, integrated Web and Local acceptance remain gated. No nursing or IPD billing completion is implied.</p>
+                </article>
+
+                <article class="journey-card">
+                    <div class="journey-card-head"><span class="journey-index">09 · BILLING</span><span class="journey-status foundation">OPD foundation implemented</span></div>
+                    <h3>Cashier & revenue cycle</h3>
+                    <p>Cashiers handle financial transactions for authorized visits. Clinical records and cashier permissions stay separate.</p>
+                    <ol class="journey-steps">
+                        <li><b>Prepare charges</b><small>Use an approved service catalogue and visit-linked billable items.</small></li>
+                        <li><b>Issue invoice</b><small>Show line items, totals, balance and settlement status.</small></li>
+                        <li><b>Collect & receipt</b><small>Record payment, provide a receipt and support authorized reprint.</small></li>
+                        <li><b>Reconcile</b><small>Review daily collections, outstanding balances and approved corrections/refunds.</small></li>
+                    </ol>
+                    <p class="journey-current"><strong>Today:</strong> basic OPD catalogue, invoices, payments, receipt history/reprint and daily collection foundation exists. Full patient ledger, IPD billing, tax/finance policy, refunds, deposits, insurance/TPA and accounting integration remain planned.</p>
+                </article>
+
+                <article class="journey-card">
+                    <div class="journey-card-head"><span class="journey-index">10 · FOLLOW-UP</span><span class="journey-status planned">Expanded journey planned</span></div>
+                    <h3>Patient continuity & communication</h3>
+                    <p>After the visit or discharge, the hospital keeps a governed record of the next steps and communicates through approved channels.</p>
+                    <ol class="journey-steps">
+                        <li><b>Plan next action</b><small>Record a follow-up visit, referral or pending review.</small></li>
+                        <li><b>Release information</b><small>Make approved instructions and results available to authorized recipients.</small></li>
+                        <li><b>Notify</b><small>Use consent-aware SMS, email or other approved communication channels.</small></li>
+                        <li><b>Continue care</b><small>Connect the next appointment or review to the longitudinal patient timeline.</small></li>
+                    </ol>
+                    <p class="journey-current"><strong>Today:</strong> appointment/encounter foundations exist. Patient portal, notification preferences, consent-aware sharing and longitudinal Patient Chart remain planned.</p>
+                </article>
+            </div>
+        </div>
+    </section>
+
+    <section class="section">
+        <div class="container journeys-principles">
+            <div>
+                <span class="section-kicker">BUILT-IN RESPONSIBILITY</span>
+                <h2>Different jobs. <span>Different permissions.</span></h2>
+                <p>Doctor prescribing, pharmacist dispensing and nurse administration must remain separate lifecycle events. Reception does not receive clinical note access by default. Hospital administrators manage organization and access—not clinical decisions. Platform operators do not receive patient-record access through their control-plane role.</p>
+            </div>
+            <div class="journey-rule-list">
+                <div><b>Identity</b><small>One person, an individually attributable authenticated identity.</small></div>
+                <div><b>Assignment</b><small>Each role assignment owns its own organization scope.</small></div>
+                <div><b>Least privilege</b><small>Permission and scope are checked together by the API.</small></div>
+                <div><b>Clinical records</b><small>Signed records are preserved; corrections are attributable.</small></div>
+                <div><b>Audit</b><small>Privileged operations record safe metadata, not clinical payloads.</small></div>
+            </div>
+        </div>
+        <div class="container journeys-links">
+            <a class="btn btn-primary" href="/features">View all platform capabilities →</a>
+            <a class="text-link" href="/clinical-workflow">View the doctor-specific clinical journey</a>
+            <a class="text-link" href="https://github.com/HeapCare/HeapCare.Doc/blob/main/product/blueprint-v1.md" target="_blank" rel="noopener noreferrer">Read the authoritative product blueprint</a>
+        </div>
+    </section>
+</main>
