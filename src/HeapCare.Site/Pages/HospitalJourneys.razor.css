@@ -1,0 +1,44 @@
+.journeys-hero{background:linear-gradient(125deg,#10243a,#184c64);color:#fff}
+.journeys-hero h1{font-size:clamp(38px,5vw,64px);line-height:1.08;letter-spacing:-1.8px;max-width:880px;margin:18px 0}
+.journeys-hero h1 span{color:#75d9d2}
+.journeys-hero>div>p{max-width:850px;color:#d2e2ec;font-size:16px;line-height:1.7}
+.journeys-legend{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-top:24px}
+.journey-status{display:inline-flex;align-items:center;width:max-content;max-width:100%;border-radius:24px;padding:5px 10px;font-size:10px;font-weight:800;line-height:1.35}
+.journey-status.foundation{background:#e1f4ed;color:#176a4c}
+.journey-status.gated{background:#fff0d8;color:#845213}
+.journey-status.planned{background:#edf0f5;color:#4e6072}
+.journeys-disclaimer{font-size:12px!important;color:#d0e0e9!important;margin-top:14px}
+.journey-spine{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px;list-style:none;padding:0;margin:28px 0}
+.journey-spine li{display:flex;flex-direction:column;gap:9px;padding:16px;border:1px solid #dce5ea;border-radius:13px;background:#fff;min-height:155px;box-shadow:0 6px 18px rgba(16,36,58,.04)}
+.journey-spine li>span{font-size:10px;font-weight:800;letter-spacing:1px;color:#178b94}
+.journey-spine b{font-size:15px;color:#10243a}
+.journey-spine small{color:#607487;font-size:11px;line-height:1.5}
+.journey-note{padding:16px 18px;border:1px solid #dce5ea;border-radius:12px;background:#f7fafb;color:#4b6274;font-size:13px;line-height:1.65}
+.journey-card-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;align-items:stretch}
+.journey-card{display:flex;flex-direction:column;gap:14px;padding:21px;border:1px solid #dce5ea;border-radius:16px;background:#fff;box-shadow:0 8px 22px rgba(16,36,58,.04)}
+.journey-card-head{display:flex;flex-direction:column;align-items:flex-start;gap:9px}
+.journey-index{font-size:10px;letter-spacing:1.2px;font-weight:900;color:#188a94}
+.journey-card h3{margin:0;color:#10243a;font-size:19px;line-height:1.25}
+.journey-card>p{margin:0;color:#5a7081;font-size:13px;line-height:1.65}
+.journey-steps{display:grid;gap:0;list-style:none;padding:0;margin:0;counter-reset:journey}
+.journey-steps li{position:relative;display:grid;gap:4px;padding:11px 10px 11px 38px;border-top:1px solid #edf1f3;counter-increment:journey}
+.journey-steps li:before{content:counter(journey,decimal-leading-zero);position:absolute;left:0;top:12px;color:#168a93;font-size:10px;font-weight:900}
+.journey-steps b{color:#213c50;font-size:12px}
+.journey-steps small{color:#607487;font-size:11px;line-height:1.5}
+.journey-current{padding:12px;border-radius:10px;background:#f4f7f8;color:#53697a!important;font-size:11px!important;line-height:1.6!important;margin-top:auto!important}
+.journey-current strong{color:#243f53}
+.journey-link{font-size:12px;font-weight:800;color:#087f86;text-decoration:none}
+.journey-link:hover{text-decoration:underline}
+.section-soft{background:#f5f8fa}
+.journeys-principles{display:grid;grid-template-columns:1.2fr 1fr;gap:40px;align-items:center}
+.journeys-principles h2{color:#10243a;font-size:clamp(28px,3.3vw,40px);line-height:1.12;margin:13px 0}
+.journeys-principles h2 span{color:#138c91}
+.journeys-principles p{color:#5a6f80;font-size:14px;line-height:1.75}
+.journey-rule-list{display:grid;gap:8px}
+.journey-rule-list div{padding:13px 15px;border:1px solid #dde6eb;border-radius:10px;background:#fff;display:grid;gap:4px}
+.journey-rule-list b{font-size:13px;color:#17364b}
+.journey-rule-list small{font-size:11px;color:#607487;line-height:1.5}
+.journeys-links{display:flex;align-items:center;gap:22px;flex-wrap:wrap;margin-top:30px}
+@media(max-width:1080px){.journey-spine{grid-template-columns:repeat(3,minmax(0,1fr))}.journey-card-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){.journeys-principles{grid-template-columns:1fr;gap:20px}.journey-card-grid{grid-template-columns:1fr}.journey-spine{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.journey-spine{grid-template-columns:1fr}.journey-spine li{min-height:0}.journeys-hero h1{letter-spacing:-1px}.journeys-links{align-items:flex-start;flex-direction:column}}
