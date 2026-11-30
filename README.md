@@ -18,6 +18,7 @@ This is separate from the authenticated hospital workspace in HeapCare.Web. It d
 
 - `/` — platform overview, product principles and architecture summary.
 - `/features` — complete hospital module catalogue with implementation/planned status labels.
+- `/clinical-workflow` — public, illustrative doctor and care-team journey with diagrams and clear current/planned status labels.
 - `/technology` — technologies, frameworks, libraries, infrastructure, DevOps, observability and test tooling used across the HeapCare repositories.
 - `/about` — product vision and engineering principles.
 - `/contact` — product and technical inquiry information.
@@ -29,6 +30,8 @@ Requires the .NET 8 SDK.
 Restore and run `src/HeapCare.Site/HeapCare.Site.csproj` with `dotnet restore` and `dotnet run --project src/HeapCare.Site/HeapCare.Site.csproj`.
 
 The public site is informational; it does not authenticate hospital users or expose patient data. The authenticated workspace is deployed and configured separately.
+
+Clinical journey content is a high-level future-state product explanation. Detailed role permissions, credential-review decisions and internal security controls remain in the restricted product/engineering workflow documentation. The public page explicitly distinguishes the current ClinicalUser OPD note foundation from planned doctor-profile verification, prescribing and pharmacy/diagnostic fulfilment.
 
 ## Container deployment
 
