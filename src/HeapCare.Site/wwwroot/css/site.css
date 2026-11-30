@@ -30,3 +30,8 @@
 .catalogue-footer-link a{color:#087e83}
 @media(max-width:1050px){.clinical-flow-preview{grid-template-columns:repeat(3,minmax(0,1fr))}.clinical-flow-step:nth-child(3):after{display:none}}
 @media(max-width:700px){.clinical-flow-preview{grid-template-columns:1fr}.clinical-flow-step{min-height:0}.clinical-flow-step:after{display:none!important}.clinical-preview-footer{align-items:flex-start;flex-direction:column}}
+
+
+/* Homepage journey links */
+.journey-preview-actions{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+@media(max-width:700px){.journey-preview-actions{align-items:flex-start;flex-direction:column}}
