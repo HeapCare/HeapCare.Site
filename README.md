@@ -18,6 +18,7 @@ This is separate from the authenticated hospital workspace in HeapCare.Web. It d
 
 - `/` — platform overview, product principles and architecture summary.
 - `/features` — complete hospital module catalogue with implementation/planned status labels.
+- `/demo` — product walkthrough information; a standard self-service demo environment is not currently published.
 - `/clinical-workflow` — public, illustrative doctor and care-team journey with diagrams and clear current/planned status labels.
 - `/hospital-journeys` — role-based journeys for organization administration, reception, patient/guardian, doctor, nursing, pharmacy, diagnostics, IPD, billing and follow-up; each section separates existing foundations from planned or gated capabilities.
 - `/technology` — technologies, frameworks, libraries, infrastructure, DevOps, observability and test tooling used across the HeapCare repositories.
@@ -48,4 +49,4 @@ The container is provider-neutral. Configure the chosen hosting provider, HTTPS 
 
 ## Validation
 
-The GitHub Actions workflow restores and builds the .NET 8 website and builds the deployment container on pull requests.
+The GitHub Actions workflow restores and builds the .NET 8 website, builds the deployment container, checks the health payload and smoke-tests every public information route on pull requests.
