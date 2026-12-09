@@ -34,14 +34,15 @@ jobs:
           set -Eeuo pipefail
           healthy=0
           for attempt in $(seq 1 30); do
-            if curl --fail --silent --show-error http://127.0.0.1:8080/health; then
+            health_response=$(curl --fail --silent --show-error http://127.0.0.1:8080/health) || true
+            if grep --extended-regexp --quiet '"status"[[:space:]]*:[[:space:]]*"healthy"' <<< "$health_response"; then
               healthy=1
               break
             fi
             sleep 2
           done
           test "$healthy" = "1"
-          for route in / /features /technology /about /contact; do
+          for route in / /features /clinical-workflow /hospital-journeys /demo /technology /about /contact; do
             status=$(curl --silent --show-error --output /tmp/heapcare-site.html --write-out '%{http_code}' "http://127.0.0.1:8080$route")
             test "$status" = "200"
             grep --ignore-case --quiet "HeapCare" /tmp/heapcare-site.html
