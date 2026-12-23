@@ -1,0 +1,34 @@
+@page "/guide"
+@page "/docs"
+
+<PageTitle>User Guide &amp; Role Handbook | HeapCare</PageTitle>
+
+<div class="section-shell" style="padding-top: 2rem; padding-bottom: 3rem;">
+    <MudPaper Elevation="0" Class="pa-6 mb-6" Style="border: 1px solid #d7e3ee; border-radius: 16px; background: linear-gradient(135deg, #f0f8ff 0%, #ffffff 100%);">
+        <MudStack Row="true" AlignItems="AlignItems.Center" Justify="Justify.SpaceBetween" Wrap="Wrap.Wrap" Spacing="3">
+            <div>
+                <MudText Typo="Typo.overline" Color="Color.Primary" Style="font-weight: 700; letter-spacing: 0.08em;">HEAPCARE DOCUMENTATION &amp; ROLE HANDBOOK</MudText>
+                <MudText Typo="Typo.h4" Style="font-weight: 800; color: #0f172a; margin-top: 0.25rem;">Complete User &amp; Role Guide (All 40 Modules)</MudText>
+                <MudText Typo="Typo.body1" Style="color: #475569; margin-top: 0.5rem; max-width: 720px;">
+                    Interactive 3D architecture map, end-to-end clinical and financial flow diagrams, default local dev login credentials,
+                    self-service password change steps, and step-by-step responsibilities for every hospital role.
+                </MudText>
+            </div>
+            <MudStack Row="true" Spacing="2">
+                <MudButton Variant="Variant.Filled" Color="Color.Primary" Href="/docs/user-guide.html" Target="_blank" StartIcon="@Icons.Material.Filled.OpenInNew">
+                    Open Fullscreen Guide
+                </MudButton>
+                <MudButton Variant="Variant.Outlined" Color="Color.Primary" Href="/docs/user-guide.html" download="heapcare-user-guide.html" StartIcon="@Icons.Material.Filled.Download">
+                    Download HTML
+                </MudButton>
+            </MudStack>
+        </MudStack>
+    </MudPaper>
+
+    <MudPaper Elevation="1" Style="border-radius: 16px; overflow: hidden; border: 1px solid #d7e3ee;">
+        <iframe src="/docs/user-guide.html"
+                title="HeapCare Interactive User Guide and Role Handbook"
+                style="width: 100%; height: 82vh; min-height: 760px; border: none; display: block; background: #ffffff;">
+        </iframe>
+    </MudPaper>
+</div>
