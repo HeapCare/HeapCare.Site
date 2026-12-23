@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>HeapCare — Complete User Guide, Role Handbook &amp; 3D Architecture</title>
+  <title>HeapCare — Complete User Guide, Screenshots &amp; 3D Architecture</title>
   <style>
     :root {
       --bg: #08101d;
@@ -34,17 +34,15 @@
       border-bottom: 1px solid var(--border);
       background: linear-gradient(135deg, rgba(20,184,166,.12), rgba(56,189,248,.08) 50%, rgba(15,27,46,.95));
     }
-    .container { max-width: 1320px; margin: 0 auto; padding: 0 1.5rem; }
+    .container { max-width: 1360px; margin: 0 auto; padding: 0 1.5rem; }
     .pill {
       display: inline-block; padding: .25rem .75rem; border-radius: 999px;
       font-size: .78rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase;
       background: rgba(20,184,166,.16); color: var(--teal); border: 1px solid rgba(20,184,166,.35);
     }
     h1 { margin: .6rem 0 .4rem; font-size: 2.1rem; line-height: 1.2; }
-    .lead { color: var(--muted); max-width: 860px; margin: 0 0 1.25rem; font-size: 1.02rem; }
-    .quick-nav {
-      display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1rem;
-    }
+    .lead { color: var(--muted); max-width: 900px; margin: 0 0 1.25rem; font-size: 1.02rem; }
+    .quick-nav { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1rem; }
     .quick-nav a {
       background: var(--surface-2); border: 1px solid var(--border); color: var(--text);
       padding: .4rem .85rem; border-radius: 8px; font-size: .86rem; font-weight: 600;
@@ -55,64 +53,88 @@
     h2 { font-size: 1.45rem; margin: 0 0 .75rem; border-left: 4px solid var(--teal); padding-left: .75rem; }
     h3 { font-size: 1.12rem; margin: 0 0 .35rem; color: var(--accent); }
     .muted { color: var(--muted); }
+    code { background: #091220; padding: .12rem .35rem; border-radius: 4px; font-size: .85em; color: #7dd3fc; }
 
     /* 3D Isometric Architecture Stack */
     .iso-stage {
-      perspective: 1400px;
-      padding: 2.2rem 1rem 3rem;
+      perspective: 1400px; padding: 2.2rem 1rem 2.6rem;
       background: linear-gradient(180deg, rgba(15,27,46,.9), rgba(8,16,29,.95));
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      overflow: hidden;
+      border: 1px solid var(--border); border-radius: 16px; overflow: hidden;
     }
-    .iso-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
-      gap: 1.5rem;
-      transform-style: preserve-3d;
-    }
+    .iso-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 1.5rem; transform-style: preserve-3d; }
     .iso-card {
-      position: relative;
       background: linear-gradient(145deg, #1a2d4c, #101e34);
-      border: 1px solid #304b75;
-      border-radius: 14px;
-      padding: 1.15rem;
+      border: 1px solid #304b75; border-radius: 14px; padding: 1.15rem;
       transform: rotateX(10deg) rotateY(-8deg) translateZ(0);
       box-shadow: -10px 14px 28px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.08);
       transition: transform .28s ease, box-shadow .28s ease, border-color .28s ease;
     }
-    .iso-card:hover {
-      transform: rotateX(0deg) rotateY(0deg) translateY(-6px) translateZ(18px);
-      border-color: var(--teal);
-      box-shadow: 0 18px 34px rgba(20,184,166,.22);
-    }
-    .iso-layer {
-      font-size: .72rem; font-weight: 700; text-transform: uppercase; letter-spacing: .06em;
-      color: var(--teal); margin-bottom: .35rem;
-    }
+    .iso-card:hover { transform: rotateX(0deg) rotateY(0deg) translateY(-6px) translateZ(18px); border-color: var(--teal); box-shadow: 0 18px 34px rgba(20,184,166,.22); }
+    .iso-layer { font-size: .72rem; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--teal); margin-bottom: .35rem; }
     .iso-card h4 { margin: 0 0 .4rem; font-size: 1.05rem; color: #fff; }
     .iso-card p { margin: 0; font-size: .86rem; color: var(--muted); }
 
     /* Flow Diagram Cards */
-    .flow-wrap {
-      background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
-      padding: 1.25rem; margin-bottom: 1.5rem; overflow-x: auto;
-    }
+    .flow-wrap { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 1.25rem; margin-bottom: 1.5rem; overflow-x: auto; }
     .flow-title { font-weight: 700; margin: 0 0 .6rem; color: #fff; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: .5rem; }
     .flow-svg { width: 100%; min-width: 780px; height: auto; display: block; }
 
-    /* Role Cards */
-    .search-bar {
-      display: flex; gap: .75rem; flex-wrap: wrap; margin-bottom: 1.25rem;
+    /* Annotated Screenshot Frames */
+    .shot-card {
+      background: #0a1424; border: 1px solid var(--border); border-radius: 12px; overflow: hidden; margin-top: .5rem;
     }
+    .shot-toolbar {
+      display: flex; justify-content: space-between; align-items: center; gap: .5rem; flex-wrap: wrap;
+      padding: .5rem .85rem; background: var(--surface-2); border-bottom: 1px solid var(--border); font-size: .82rem;
+    }
+    .shot-toolbar-title { font-weight: 700; color: #e2e8f0; }
+    .shot-actions { display: flex; gap: .4rem; }
+    .shot-btn {
+      background: #0f1b2e; border: 1px solid #35527d; color: #bae6fd; border-radius: 6px;
+      padding: .22rem .55rem; font-size: .76rem; font-weight: 600; cursor: pointer;
+    }
+    .shot-btn:hover { border-color: var(--teal); color: #fff; }
+    .shot-stage { position: relative; width: 100%; background: #050a12; cursor: zoom-in; }
+    .shot-stage img { width: 100%; height: auto; display: block; }
+    .shot-overlay {
+      position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; transition: opacity .2s ease;
+    }
+    .shot-card.hide-highlights .shot-overlay { opacity: 0; }
+    .hl-box {
+      fill: rgba(245, 158, 11, 0.14);
+      stroke: #f59e0b;
+      stroke-width: 0.45;
+      rx: 0.8;
+    }
+    .hl-box.teal { fill: rgba(20, 184, 166, 0.14); stroke: #14b8a6; }
+    .hl-box.rose { fill: rgba(244, 63, 94, 0.14); stroke: #f43f5e; }
+    .hl-pin-circle { fill: #f59e0b; stroke: #08101d; stroke-width: 0.35; }
+    .hl-pin-circle.teal { fill: #14b8a6; }
+    .hl-pin-circle.rose { fill: #f43f5e; }
+    .hl-pin-text { fill: #08101d; font-size: 2.1px; font-weight: 800; text-anchor: middle; dominant-baseline: central; font-family: sans-serif; }
+    .shot-legend {
+      padding: .6rem .85rem; border-top: 1px solid var(--border); font-size: .82rem; color: var(--muted);
+      display: flex; flex-wrap: wrap; gap: .45rem 1rem;
+    }
+    .legend-item { display: inline-flex; align-items: center; gap: .35rem; }
+    .legend-num {
+      display: inline-flex; align-items: center; justify-content: center; width: 18px; height: 18px;
+      border-radius: 50%; background: var(--amber); color: #08101d; font-size: .72rem; font-weight: 800; flex-shrink: 0;
+    }
+    .legend-num.teal { background: var(--teal); }
+    .legend-num.rose { background: var(--rose); color: #fff; }
+
+    /* Dual screenshot grid inside cards */
+    .two-shots { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: .85rem; }
+
+    /* Role Cards */
+    .search-bar { display: flex; gap: .75rem; flex-wrap: wrap; margin-bottom: 1.25rem; }
     .search-bar input {
       flex: 1; min-width: 240px; padding: .65rem .9rem; border-radius: 10px;
       border: 1px solid var(--border); background: var(--surface); color: var(--text); font-size: .95rem;
     }
-    .role-grid {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(460px, 1fr)); gap: 1.25rem;
-    }
-    @media (max-width: 560px) { .role-grid { grid-template-columns: 1fr; } }
+    .role-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(560px, 1fr)); gap: 1.35rem; }
+    @media (max-width: 640px) { .role-grid { grid-template-columns: 1fr; } }
     .role-card {
       background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
       padding: 1.35rem; display: flex; flex-direction: column; gap: .65rem;
@@ -134,7 +156,6 @@
       background: rgba(20,184,166,.08); border: 1px solid rgba(20,184,166,.28); border-radius: 8px;
       padding: .65rem .8rem; font-size: .86rem;
     }
-    code { background: #091220; padding: .12rem .35rem; border-radius: 4px; font-size: .85em; color: #7dd3fc; }
 
     /* 40-Module Matrix Table */
     table { width: 100%; border-collapse: collapse; background: var(--surface); border-radius: 12px; overflow: hidden; font-size: .88rem; }
@@ -145,23 +166,32 @@
     .st-ok { background: rgba(16,185,129,.16); color: var(--green); }
     .st-gate { background: rgba(245,158,11,.16); color: var(--amber); }
     .st-hold { background: rgba(244,63,94,.16); color: var(--rose); }
+
+    /* Lightbox */
+    #lightbox {
+      display: none; position: fixed; inset: 0; z-index: 9999; background: rgba(3,7,14,.92);
+      align-items: center; justify-content: center; padding: 1.5rem; cursor: zoom-out;
+    }
+    #lightbox.open { display: flex; }
+    #lightbox img { max-width: 96vw; max-height: 92vh; border-radius: 10px; border: 1px solid var(--border); box-shadow: 0 24px 60px rgba(0,0,0,.8); }
   </style>
 </head>
 <body>
   <header class="hero">
     <div class="container">
-      <span class="pill">HeapCare Platform Documentation &amp; User Guide</span>
+      <span class="pill">HeapCare Platform Documentation · Interactive Screenshot Guide</span>
       <h1>HeapCare Complete User &amp; Role Handbook (M01–M40)</h1>
       <p class="lead">
-        A realistic, role-by-role operational guide covering every HeapCare user persona, exact responsibilities,
-        security boundaries, step-by-step usage workflows, 3D architecture, and end-to-end flow diagrams across all 40 hospital modules.
+        Step-by-step operational guide with <strong>real highlighted screenshots</strong>, 3D architecture, end-to-end flow diagrams,
+        default login credentials, self-service password change walkthrough, and explicit security boundaries for every HeapCare role.
       </p>
       <div class="quick-nav">
-        <a href="#arch-3d">3D Platform Architecture</a>
-        <a href="#flows">End-to-End Flow Diagrams</a>
-        <a href="#roles">User Roles &amp; How to Use</a>
-        <a href="#auth-pw">Login &amp; Change Password</a>
-        <a href="#modules">All 40 Modules Directory</a>
+        <a href="#arch-3d">3D Architecture</a>
+        <a href="#flows">End-to-End Flows</a>
+        <a href="#auth-pw">Login &amp; Change Password (Screenshots)</a>
+        <a href="#roles">User Roles &amp; Highlighted Screenshots</a>
+        <a href="#obs">Observability (Jaeger / Prometheus / Kibana)</a>
+        <a href="#modules">All 40 Modules (M01–M40)</a>
       </div>
     </div>
   </header>
@@ -321,184 +351,466 @@
       </div>
     </section>
 
-    <!-- 3. Login & Self-Service Password Change -->
+    <!-- 3. Login & Self-Service Password Change with Highlighted Screenshots -->
     <section id="auth-pw" class="block">
-      <h2>3. Signing In &amp; Changing Your Password from the HeapCare Portal</h2>
+      <h2>3. Signing In &amp; Changing Your Password (Step-by-Step with Screenshots)</h2>
       <div class="role-card">
-        <p style="margin:0;">Every user signs in through <strong>Keycloak OIDC (Authorization Code + PKCE)</strong> and can update their password directly inside HeapCare:</p>
+        <p style="margin:0;">Every user signs in through <strong>Keycloak OIDC (Authorization Code + PKCE)</strong> and can update their password directly inside the HeapCare header bar. Local dev accounts use password <code>HeapCareDev@2026!</code>: <code>dev.platform</code>, <code>dev.admin</code>, <code>dev.registrar</code>, <code>dev.doctor</code>.</p>
         <ol>
-          <li>Open the HeapCare Web Workspace and click <strong>Sign in</strong>.</li>
-          <li>Enter your Keycloak username and password on the OIDC sign-in screen.</li>
-          <li>Once signed in, look at the <strong>bottom-left sidebar footer</strong> (above <em>Secure by design</em>) and click <strong>Change password</strong>.</li>
-          <li>Enter your <strong>Current password</strong>, <strong>New password</strong> (12–128 characters including uppercase, lowercase, digit, and special character), and <strong>Confirm new password</strong>, then click <strong>Update password</strong>.</li>
-          <li>HeapCare calls <code>POST /api/v1/me/password</code>, which updates your own Keycloak credential (<code>temporary: false</code>) strictly for your authenticated JWT identity.</li>
+          <li>Open HeapCare Web (<code>http://localhost:8080</code>) and click <strong>Sign in</strong> to open the Keycloak OIDC screen.</li>
+          <li>Enter your <strong>Username or email</strong> and <strong>Password</strong>, then click <strong>Sign In</strong>.</li>
+          <li>Once signed in, click <strong>Change password</strong> in the <strong>top-right header bar</strong> (next to your display name and <em>Sign out</em>).</li>
+          <li>Enter <strong>Current password</strong>, <strong>New password</strong> (12–128 chars with uppercase, lowercase, digit, and special character), and <strong>Confirm new password</strong>, then click <strong>Update password</strong> (<code>POST /api/v1/me/password</code>).</li>
         </ol>
+
+        <div class="two-shots">
+          <div class="shot-card">
+            <div class="shot-toolbar">
+              <span class="shot-toolbar-title">Step 1–2 · Keycloak OIDC Sign-In</span>
+              <div class="shot-actions">
+                <button class="shot-btn" onclick="toggleHighlights(this)">Toggle Highlights</button>
+                <button class="shot-btn" onclick="openLightbox('screenshots/00b-keycloak-login.png')">Zoom</button>
+              </div>
+            </div>
+            <div class="shot-stage" onclick="openLightbox('screenshots/00b-keycloak-login.png')">
+              <img src="screenshots/00b-keycloak-login.png" alt="Keycloak OIDC Sign-In" />
+              <svg class="shot-overlay" viewBox="0 0 100 62.5" preserveAspectRatio="none">
+                <rect class="hl-box" x="33.8" y="32.5" width="32.4" height="4.2"/>
+                <circle class="hl-pin-circle" cx="33.8" cy="32.5" r="1.7"/><text class="hl-pin-text" x="33.8" y="32.5">1</text>
+                <rect class="hl-box" x="33.8" y="38.5" width="32.4" height="4.2"/>
+                <circle class="hl-pin-circle" cx="33.8" cy="38.5" r="1.7"/><text class="hl-pin-text" x="33.8" y="38.5">2</text>
+                <rect class="hl-box teal" x="33.8" y="43.8" width="32.4" height="3.8"/>
+                <circle class="hl-pin-circle teal" cx="33.8" cy="43.8" r="1.7"/><text class="hl-pin-text" x="33.8" y="43.8">3</text>
+              </svg>
+            </div>
+            <div class="shot-legend">
+              <span class="legend-item"><span class="legend-num">1</span> Username or email</span>
+              <span class="legend-item"><span class="legend-num">2</span> Password</span>
+              <span class="legend-item"><span class="legend-num teal">3</span> Sign In (PKCE)</span>
+            </div>
+          </div>
+
+          <div class="shot-card">
+            <div class="shot-toolbar">
+              <span class="shot-toolbar-title">Step 3–4 · Portal Header &amp; Change Password Form</span>
+              <div class="shot-actions">
+                <button class="shot-btn" onclick="toggleHighlights(this)">Toggle Highlights</button>
+                <button class="shot-btn" onclick="openLightbox('screenshots/live-change-password-modal.png')">Zoom</button>
+              </div>
+            </div>
+            <div class="shot-stage" onclick="openLightbox('screenshots/live-change-password-modal.png')">
+              <img src="screenshots/live-change-password-modal.png" alt="HeapCare Change Password Modal" />
+              <svg class="shot-overlay" viewBox="0 0 100 62.5" preserveAspectRatio="none">
+                <rect class="hl-box teal" x="68.0" y="1.6" width="10.4" height="3.3"/>
+                <circle class="hl-pin-circle teal" cx="68.0" cy="1.6" r="1.7"/><text class="hl-pin-text" x="68.0" y="1.6">1</text>
+                <rect class="hl-box" x="21.4" y="16.8" width="75.3" height="4.0"/>
+                <circle class="hl-pin-circle" cx="21.4" cy="16.8" r="1.7"/><text class="hl-pin-text" x="21.4" y="16.8">2</text>
+                <rect class="hl-box" x="21.4" y="22.8" width="37.4" height="3.6"/>
+                <circle class="hl-pin-circle" cx="21.4" cy="22.8" r="1.7"/><text class="hl-pin-text" x="21.4" y="22.8">3</text>
+                <rect class="hl-box teal" x="86.6" y="21.0" width="10.1" height="5.2"/>
+                <circle class="hl-pin-circle teal" cx="86.6" cy="21.0" r="1.7"/><text class="hl-pin-text" x="86.6" y="21.0">4</text>
+              </svg>
+            </div>
+            <div class="shot-legend">
+              <span class="legend-item"><span class="legend-num teal">1</span> Top-right Change password button</span>
+              <span class="legend-item"><span class="legend-num">2</span> Current &amp; New password</span>
+              <span class="legend-item"><span class="legend-num">3</span> Confirm password</span>
+              <span class="legend-item"><span class="legend-num teal">4</span> Update password</span>
+            </div>
+          </div>
+        </div>
       </div>
     </section>
 
-    <!-- 4. Role-by-Role Handbook -->
+    <!-- 4. Role-by-Role Handbook with Actual Highlighted Screenshots -->
     <section id="roles" class="block">
-      <h2>4. User Roles, Responsibilities &amp; Step-by-Step Usage</h2>
+      <h2>4. User Roles, Responsibilities &amp; Highlighted Screen Walkthroughs</h2>
       <div class="search-bar">
-        <input id="roleSearch" type="search" placeholder="Filter roles or features (e.g., Doctor, Pharmacy, Billing, IPD, Break-Glass, Asset)..." oninput="filterGuide()" />
+        <input id="roleSearch" type="search" placeholder="Filter roles or features (e.g., Doctor, Pharmacy, Billing, IPD, Break-Glass, Asset, Procurement)..." oninput="filterGuide()" />
       </div>
 
       <div class="role-grid" id="roleGrid">
+        <!-- Role 1 -->
         <article class="role-card" data-search="platform operator tenant lifecycle keycloak entitlements subscriptions m01 m35">
           <div class="role-head"><h3>1. Platform Operator</h3><span class="role-badge">Global Control Plane · M01 / M35</span></div>
           <p class="muted">Manages multi-tenant onboarding, commercial plans, and identity-provider account lifecycle across the platform.</p>
-          <strong>Responsibilities:</strong>
           <ul>
             <li>Create tenants (<code>Provisioning</code>), invite initial <code>TenantAdmin</code>, and activate/suspend/close tenants.</li>
             <li>Inspect Keycloak user status, enable/disable accounts, and revoke active sessions.</li>
             <li>Manage tenant entitlements &amp; activation gates (<code>M22</code>, <code>M23</code>, <code>M38</code>, <code>M39</code>) and M35 subscription quotas.</li>
           </ul>
-          <div class="howto"><strong>How to Use:</strong> Open <em>Platform → Tenant lifecycle</em> to create a tenant, copy the one-time initial TenantAdmin invitation secret (or hand off in Dev), wait for acceptance, then click <em>Activate tenant</em>.</div>
+          <div class="howto"><strong>How to Use:</strong> Open <em>Platform → Tenant lifecycle</em> to create a tenant, copy the one-time initial TenantAdmin invitation secret, wait for acceptance, then click <em>Activate tenant</em>.</div>
           <div class="boundary"><strong>Boundary:</strong> Cannot access patient records, clinical charts, OPD/IPD encounters, or hospital billing ledgers.</div>
+          <div class="shot-card">
+            <div class="shot-toolbar">
+              <span class="shot-toolbar-title">Platform Operator Workspace</span>
+              <div class="shot-actions">
+                <button class="shot-btn" onclick="toggleHighlights(this)">Toggle Highlights</button>
+                <button class="shot-btn" onclick="openLightbox('screenshots/01-platform-operator.png')">Zoom</button>
+              </div>
+            </div>
+            <div class="shot-stage" onclick="openLightbox('screenshots/01-platform-operator.png')">
+              <img src="screenshots/01-platform-operator.png" alt="Platform Operator Workspace" />
+              <svg class="shot-overlay" viewBox="0 0 100 100" preserveAspectRatio="none">
+                <rect class="hl-box teal" x="1" y="28" width="16.5" height="18"/>
+                <circle class="hl-pin-circle teal" cx="1" cy="28" r="2.2"/><text class="hl-pin-text" x="1" y="28">1</text>
+                <rect class="hl-box" x="21" y="13" width="76" height="22"/>
+                <circle class="hl-pin-circle" cx="21" cy="13" r="2.2"/><text class="hl-pin-text" x="21" y="13">2</text>
+              </svg>
+            </div>
+            <div class="shot-legend">
+              <span class="legend-item"><span class="legend-num teal">1</span> Platform navigation (no clinical/patient tabs)</span>
+              <span class="legend-item"><span class="legend-num">2</span> Tenant lifecycle &amp; control-plane workspace</span>
+            </div>
+          </div>
         </article>
 
+        <!-- Role 2 -->
         <article class="role-card" data-search="tenant admin facilitysite carefacility memberships invitations sla m01 m02 m33">
           <div class="role-head"><h3>2. Tenant Administrator</h3><span class="role-badge">Organization Scope · M01 / M02 / M33</span></div>
           <p class="muted">Administers one organization's hospitals, physical sites, staff invitations, and non-clinical role assignments.</p>
-          <strong>Responsibilities:</strong>
           <ul>
             <li>Manage <code>CareFacility</code> and physical <code>FacilitySite</code> hierarchy (parent/child campuses, primary site links).</li>
             <li>Create, resend, and revoke staff invitations; manage memberships and separately scoped role assignments.</li>
             <li>Configure M33 Workflow &amp; SLA escalation rules.</li>
           </ul>
-          <div class="howto"><strong>How to Use:</strong> Use <em>Administration → Team access</em> to invite users and assign scoped roles (Hospital or Department scope). Use <em>Hospital operations → Facility and beds</em> to manage physical sites.</div>
+          <div class="howto"><strong>How to Use:</strong> Use <em>Administration → Team access</em> to invite users and assign scoped roles. Use <em>Hospital operations → Facility and beds</em> to manage physical sites.</div>
           <div class="boundary"><strong>Boundary:</strong> Denied <code>patient.*</code>, <code>clinical.*</code>, <code>billing.*</code>, <code>facility.delete</code>, and <code>ClinicalUser</code> grants unless separately authorized.</div>
+          <div class="shot-card">
+            <div class="shot-toolbar">
+              <span class="shot-toolbar-title">Tenant A Admin Workspace (Strict Tenant Isolation)</span>
+              <div class="shot-actions">
+                <button class="shot-btn" onclick="toggleHighlights(this)">Toggle Highlights</button>
+                <button class="shot-btn" onclick="openLightbox('screenshots/02-tenant-a-admin.png')">Zoom</button>
+              </div>
+            </div>
+            <div class="shot-stage" onclick="openLightbox('screenshots/02-tenant-a-admin.png')">
+              <img src="screenshots/02-tenant-a-admin.png" alt="Tenant Admin Workspace" />
+              <svg class="shot-overlay" viewBox="0 0 100 100" preserveAspectRatio="none">
+                <rect class="hl-box" x="21" y="13" width="38" height="10"/>
+                <circle class="hl-pin-circle" cx="21" cy="13" r="2.2"/><text class="hl-pin-text" x="21" y="13">1</text>
+                <rect class="hl-box teal" x="61" y="13" width="34" height="18"/>
+                <circle class="hl-pin-circle teal" cx="61" cy="13" r="2.2"/><text class="hl-pin-text" x="61" y="13">2</text>
+              </svg>
+            </div>
+            <div class="shot-legend">
+              <span class="legend-item"><span class="legend-num">1</span> Active Organization badge</span>
+              <span class="legend-item"><span class="legend-num teal">2</span> Tenant / Hospital context selector</span>
+            </div>
+          </div>
         </article>
 
+        <!-- Role 3 -->
         <article class="role-card" data-search="hospital admin custom roles assets procurement security privacy quality nabh m20 m21 m26 m27 m28 m29 m31 m32 m34">
           <div class="role-head"><h3>3. Hospital Administrator</h3><span class="role-badge">Hospital Scope · M02 / M20 / M21 / M26–M34</span></div>
           <p class="muted">Runs hospital-level operations, delegates governed custom roles, and oversees assets, procurement, security, privacy, and quality.</p>
-          <strong>Responsibilities:</strong>
           <ul>
-            <li>Create hospital-scoped custom roles (e.g., Asset Manager, Procurement Vendor Manager, Clinical Chart Manager, IPD Bed Board).</li>
-            <li>Oversee M21 Assets (inventory, service history, PM work orders, calibration, utilities) and M20 Procurement (vendors, requisitions, PO maker-checker, GRNs, stock).</li>
-            <li>Manage M31 Security (break-glass sessions, non-self access reviews), M32 Privacy (DPDP consents, DSRs), M26–M29 Quality/Safety/MLC/KPIs, and M34 Document Templates.</li>
+            <li>Create hospital-scoped custom roles (Asset Manager, Vendor Manager, Clinical Chart Manager, IPD Bed Board).</li>
+            <li>Oversee M21 Assets, M20 Procurement, M31 Security (break-glass, non-self access reviews), M32 Privacy (DPDP consents, DSRs), M26–M29 Quality/Safety/MLC/KPIs, and M34 Templates.</li>
           </ul>
           <div class="howto"><strong>How to Use:</strong> Use <em>Roles and permissions</em> to build least-privilege custom roles and assign them in <em>Team access</em>. Open <em>Governance &amp; Facility Ops</em> or <em>Wave 3 Operations</em> for break-glass, consents, NABH, GL, and KPIs.</div>
           <div class="boundary"><strong>Boundary:</strong> Cannot self-approve clinician credentials/privileges or access reviews; cannot inherit clinical signing rights by creating a role.</div>
+          <div class="two-shots">
+            <div class="shot-card">
+              <div class="shot-toolbar">
+                <span class="shot-toolbar-title">Hospital Admin View</span>
+                <div class="shot-actions"><button class="shot-btn" onclick="openLightbox('screenshots/04-hospital-admin.png')">Zoom</button></div>
+              </div>
+              <div class="shot-stage" onclick="openLightbox('screenshots/04-hospital-admin.png')">
+                <img src="screenshots/04-hospital-admin.png" alt="Hospital Admin View" />
+              </div>
+            </div>
+            <div class="shot-card">
+              <div class="shot-toolbar">
+                <span class="shot-toolbar-title">Delegated Custom Role User</span>
+                <div class="shot-actions"><button class="shot-btn" onclick="openLightbox('screenshots/15-custom-role-user.png')">Zoom</button></div>
+              </div>
+              <div class="shot-stage" onclick="openLightbox('screenshots/15-custom-role-user.png')">
+                <img src="screenshots/15-custom-role-user.png" alt="Custom Role User" />
+              </div>
+            </div>
+          </div>
         </article>
 
+        <!-- Role 4 -->
         <article class="role-card" data-search="facility manager facility viewer wards rooms beds departments read-only m01 m06">
           <div class="role-head"><h3>4. Facility Manager &amp; Facility Viewer</h3><span class="role-badge">Structural Scope · M01</span></div>
           <p class="muted">Maintains or audits hospital physical structure (departments, wards, rooms, beds) without touching clinical or financial data.</p>
-          <strong>Responsibilities:</strong>
           <ul>
             <li><strong>FacilityManager:</strong> Create and update hospitals, departments, wards, rooms, and beds.</li>
             <li><strong>FacilityViewer:</strong> Read-only inspection of facility structure.</li>
           </ul>
           <div class="howto"><strong>How to Use:</strong> Navigate to <em>Hospital operations → Facility and beds</em> to inspect or add wards, rooms, and departments.</div>
           <div class="boundary"><strong>Boundary:</strong> Both roles receive <code>403 Forbidden</code> on patient search, clinical notes, pharmacy, procurement, billing, and audit routes.</div>
+          <div class="two-shots">
+            <div class="shot-card">
+              <div class="shot-toolbar">
+                <span class="shot-toolbar-title">Facility Manager (Read/Write)</span>
+                <div class="shot-actions"><button class="shot-btn" onclick="openLightbox('screenshots/05-facility-manager.png')">Zoom</button></div>
+              </div>
+              <div class="shot-stage" onclick="openLightbox('screenshots/05-facility-manager.png')">
+                <img src="screenshots/05-facility-manager.png" alt="Facility Manager" />
+              </div>
+            </div>
+            <div class="shot-card">
+              <div class="shot-toolbar">
+                <span class="shot-toolbar-title">Facility Viewer (Read-Only)</span>
+                <div class="shot-actions"><button class="shot-btn" onclick="openLightbox('screenshots/06-facility-viewer.png')">Zoom</button></div>
+              </div>
+              <div class="shot-stage" onclick="openLightbox('screenshots/06-facility-viewer.png')">
+                <img src="screenshots/06-facility-viewer.png" alt="Facility Viewer" />
+              </div>
+            </div>
+          </div>
         </article>
 
+        <!-- Role 5 -->
         <article class="role-card" data-search="patient registrar cashier reception registration mpi appointments waitlist queue billing deposits refunds ledger m03 m04 m17">
           <div class="role-head"><h3>5. Patient Registrar &amp; Billing Cashier</h3><span class="role-badge">Front Desk &amp; RCM · M03 / M04 / M17</span></div>
           <p class="muted">Manages the complete patient arrival journey and hospital revenue cycle from registration to receipt settlement.</p>
-          <strong>Responsibilities:</strong>
           <ul>
             <li><strong>Registration &amp; MPI (M03):</strong> Register patients, assign MRNs, prevent duplicates, and initiate two-person MPI merge reviews.</li>
-            <li><strong>Appointments &amp; Queue (M04):</strong> Manage provider availability, book/cancel appointments, manage waitlists, issue walk-in/checked-in OPD tokens.</li>
-            <li><strong>Billing &amp; RCM (M17):</strong> Capture OPD/IPD charges, collect advance deposits, allocate payments across invoices, process maker-checker refunds/credit notes, reconcile shifts, and print receipts.</li>
+            <li><strong>Appointments &amp; Queue (M04):</strong> Manage provider availability, book/cancel appointments, manage waitlists, issue OPD tokens.</li>
+            <li><strong>Billing &amp; RCM (M17):</strong> Capture OPD/IPD charges, collect advance deposits, allocate payments, process maker-checker refunds, and print receipts.</li>
           </ul>
-          <div class="howto"><strong>How to Use:</strong> Start in <em>Patient desk</em> or <em>Register a patient</em> → check in via <em>Appointments</em> or <em>Arrival queue</em> → open <em>Billing and payments</em> to generate invoices, take payment, and print keyboard-accessible receipts.</div>
-          <div class="boundary"><strong>Boundary:</strong> Patient identity on billing ledgers is minimized to Name + hospital-scoped MRN (<code>#254</code>); no clinical note or diagnosis write access.</div>
+          <div class="howto"><strong>How to Use:</strong> Start in <em>Patient desk</em> → click <em>Register a new patient</em> or search existing → book/check in via <em>Appointments</em> or <em>Arrival queue</em> → settle in <em>Billing and payments</em>.</div>
+          <div class="boundary"><strong>Boundary:</strong> Billing ledgers minimize patient identity to Name + hospital-scoped MRN (<code>#254</code>); no clinical note or diagnosis write access.</div>
+          <div class="shot-card">
+            <div class="shot-toolbar">
+              <span class="shot-toolbar-title">Patient Desk &amp; Outpatient Journey</span>
+              <div class="shot-actions">
+                <button class="shot-btn" onclick="toggleHighlights(this)">Toggle Highlights</button>
+                <button class="shot-btn" onclick="openLightbox('screenshots/07-patient-registrar.png')">Zoom</button>
+              </div>
+            </div>
+            <div class="shot-stage" onclick="openLightbox('screenshots/07-patient-registrar.png')">
+              <img src="screenshots/07-patient-registrar.png" alt="Patient Registrar Desk" />
+              <svg class="shot-overlay" viewBox="0 0 100 80" preserveAspectRatio="none">
+                <rect class="hl-box teal" x="1.0" y="31.5" width="16.2" height="14.5"/>
+                <circle class="hl-pin-circle teal" cx="1.0" cy="31.5" r="2.0"/><text class="hl-pin-text" x="1.0" y="31.5">1</text>
+                <rect class="hl-box" x="61.5" y="11.2" width="33.8" height="17.0"/>
+                <circle class="hl-pin-circle" cx="61.5" cy="11.2" r="2.0"/><text class="hl-pin-text" x="61.5" y="11.2">2</text>
+                <rect class="hl-box teal" x="22.8" y="55.5" width="10.8" height="3.2"/>
+                <circle class="hl-pin-circle teal" cx="22.8" cy="55.5" r="2.0"/><text class="hl-pin-text" x="22.8" y="55.5">3</text>
+                <rect class="hl-box" x="22.8" y="62.2" width="72.5" height="6.2"/>
+                <circle class="hl-pin-circle" cx="22.8" cy="62.2" r="2.0"/><text class="hl-pin-text" x="22.8" y="62.2">4</text>
+              </svg>
+            </div>
+            <div class="shot-legend">
+              <span class="legend-item"><span class="legend-num teal">1</span> Patient Journey menu</span>
+              <span class="legend-item"><span class="legend-num">2</span> Select Working Department</span>
+              <span class="legend-item"><span class="legend-num teal">3</span> Register a new patient</span>
+              <span class="legend-item"><span class="legend-num">4</span> Hospital-scoped patient search</span>
+            </div>
+          </div>
         </article>
 
+        <!-- Role 6 -->
         <article class="role-card" data-search="doctor clinical user opd encounter ehr chart icd-10 snomed-ct adr-022 prescription ipd request m05 m06 m08">
           <div class="role-head"><h3>6. Doctor / Clinical User (Verified vs Unverified)</h3><span class="role-badge clinical">Clinical Scope · M05 / M08 / M06</span></div>
           <p class="muted">Delivers outpatient clinical care, longitudinal charting, structured diagnosis coding, e-prescribing, and IPD admission requests.</p>
-          <strong>Responsibilities:</strong>
           <ul>
-            <li><strong>OPD Consultation (M05):</strong> Open queue visits, confirm patient identity, document Chief Complaint / History / Exam / Assessment / Plan, sign notes (immutable), and add append-only amendments.</li>
-            <li><strong>Patient Chart (M08):</strong> Record allergies, narrative problem lists, medication reconciliation, and <strong>ADR-022 ICD-10 / SNOMED-CT structured diagnoses</strong> (with append-only corrections).</li>
-            <li><strong>e-Prescription &amp; IPD:</strong> Draft, sign, cancel, and reissue e-prescriptions (emitting pending pharmacy hand-offs); request IPD admission from a signed encounter.</li>
+            <li><strong>OPD Consultation (M05):</strong> Open queue visits, confirm patient identity, document SOAP notes, sign (immutable), and append amendments.</li>
+            <li><strong>Patient Chart (M08):</strong> Allergies, problem lists, medication reconciliation, and <strong>ADR-022 ICD-10 / SNOMED-CT structured diagnoses</strong>.</li>
+            <li><strong>e-Prescription &amp; IPD:</strong> Sign e-prescriptions (emitting pending pharmacy hand-offs); request IPD admission from a signed encounter.</li>
           </ul>
-          <div class="howto"><strong>How to Use:</strong> Open <em>Clinical worklist</em> → select Department &amp; Date → click <em>Open encounter</em> → check <em>I have verified the patient identity before documenting</em> → complete note, structured diagnoses, and e-Rx → <em>Review and sign</em>.</div>
-          <div class="boundary"><strong>Boundary:</strong> Unverified <code>ClinicalUser</code> accounts can save drafts only and receive <code>403</code> on signing/amending. Doctors cannot dispense pharmacy stock or self-approve their own IPD requests.</div>
+          <div class="howto"><strong>How to Use:</strong> Open <em>Clinical worklist</em> → choose Department &amp; Date → click <em>Open / start encounter</em> → confirm patient identity → complete note, diagnoses, and e-Rx → <em>Review and sign</em>.</div>
+          <div class="boundary"><strong>Boundary:</strong> Unverified <code>ClinicalUser</code> accounts can save drafts only and receive <code>403</code> on signing/amending. Doctors cannot dispense pharmacy stock or self-approve IPD admissions.</div>
+          <div class="two-shots">
+            <div class="shot-card">
+              <div class="shot-toolbar">
+                <span class="shot-toolbar-title">Verified ClinicalUser (Worklist &amp; Sign)</span>
+                <div class="shot-actions">
+                  <button class="shot-btn" onclick="toggleHighlights(this)">Toggle Highlights</button>
+                  <button class="shot-btn" onclick="openLightbox('screenshots/08-clinical-user-verified.png')">Zoom</button>
+                </div>
+              </div>
+              <div class="shot-stage" onclick="openLightbox('screenshots/08-clinical-user-verified.png')">
+                <img src="screenshots/08-clinical-user-verified.png" alt="Verified Clinical User" />
+                <svg class="shot-overlay" viewBox="0 0 100 135" preserveAspectRatio="none">
+                  <rect class="hl-box teal" x="22.5" y="47.5" width="73.0" height="9.0"/>
+                  <circle class="hl-pin-circle teal" cx="22.5" cy="47.5" r="2.4"/><text class="hl-pin-text" x="22.5" y="47.5">1</text>
+                  <rect class="hl-box" x="22.5" y="95.0" width="73.0" height="6.8"/>
+                  <circle class="hl-pin-circle" cx="22.5" cy="95.0" r="2.4"/><text class="hl-pin-text" x="22.5" y="95.0">2</text>
+                </svg>
+              </div>
+              <div class="shot-legend">
+                <span class="legend-item"><span class="legend-num teal">1</span> 3-step clinical stepper</span>
+                <span class="legend-item"><span class="legend-num">2</span> Token #01 → Open / start encounter</span>
+              </div>
+            </div>
+            <div class="shot-card">
+              <div class="shot-toolbar">
+                <span class="shot-toolbar-title">Unverified ClinicalUser (Draft Only / 403 Sign)</span>
+                <div class="shot-actions"><button class="shot-btn" onclick="openLightbox('screenshots/09-clinical-user-unverified.png')">Zoom</button></div>
+              </div>
+              <div class="shot-stage" onclick="openLightbox('screenshots/09-clinical-user-unverified.png')">
+                <img src="screenshots/09-clinical-user-unverified.png" alt="Unverified Clinical User" />
+              </div>
+            </div>
+          </div>
         </article>
 
+        <!-- Role 7 -->
         <article class="role-card" data-search="ipd coordinator inpatient beds reserved occupied cleaning blocked override discharge m06">
           <div class="role-head"><h3>7. IPD Coordinator &amp; Bed Operations</h3><span class="role-badge">Inpatient Admissions · M06</span></div>
           <p class="muted">Reviews clinician admission requests and manages the 6-state hospital bed lifecycle independently from clinical requests.</p>
-          <strong>Responsibilities:</strong>
           <ul>
-            <li>Approve or reject pending OPD-linked IPD admission requests (approval creates an inpatient episode without auto-placing a bed).</li>
+            <li>Approve or reject pending OPD-linked IPD admission requests (creates an inpatient episode without auto-placing a bed).</li>
             <li>Manage 6-state beds (<code>Available</code>, <code>Reserved</code>, <code>Occupied</code>, <code>Cleaning</code>, <code>Blocked</code>, <code>Maintenance</code>), transfers, blocked-bed overrides (audited), and discharges.</li>
           </ul>
-          <div class="howto"><strong>How to Use:</strong> Open <em>Admission decisions</em> to approve/reject requests, then use <em>Facility and beds → Bed operational board</em> to reserve, assign, transfer, clean, or discharge beds.</div>
+          <div class="howto"><strong>How to Use:</strong> Click <em>IPD admission requests → Open workspace</em> to approve/reject requests, then use <em>Facility and beds → Bed operational board</em> to reserve, assign, transfer, clean, or discharge beds.</div>
           <div class="boundary"><strong>Boundary:</strong> Cannot self-approve own clinical requests; baseline system roles stay denied <code>inpatient.admit</code> unless explicitly delegated under `#200`.</div>
+          <div class="shot-card">
+            <div class="shot-toolbar">
+              <span class="shot-toolbar-title">IPD Coordinator Workspace</span>
+              <div class="shot-actions">
+                <button class="shot-btn" onclick="toggleHighlights(this)">Toggle Highlights</button>
+                <button class="shot-btn" onclick="openLightbox('screenshots/10-ipd-coordinator.png')">Zoom</button>
+              </div>
+            </div>
+            <div class="shot-stage" onclick="openLightbox('screenshots/10-ipd-coordinator.png')">
+              <img src="screenshots/10-ipd-coordinator.png" alt="IPD Coordinator" />
+              <svg class="shot-overlay" viewBox="0 0 100 100" preserveAspectRatio="none">
+                <rect class="hl-box teal" x="22.8" y="56.2" width="35.5" height="6.2"/>
+                <circle class="hl-pin-circle teal" cx="22.8" cy="56.2" r="2.2"/><text class="hl-pin-text" x="22.8" y="56.2">1</text>
+                <rect class="hl-box" x="22.8" y="66.5" width="35.5" height="6.2"/>
+                <circle class="hl-pin-circle" cx="22.8" cy="66.5" r="2.2"/><text class="hl-pin-text" x="22.8" y="66.5">2</text>
+              </svg>
+            </div>
+            <div class="shot-legend">
+              <span class="legend-item"><span class="legend-num teal">1</span> IPD admission requests workspace</span>
+              <span class="legend-item"><span class="legend-num">2</span> Hospital structure &amp; bed board</span>
+            </div>
+          </div>
         </article>
 
-        <article class="role-card" data-search="nursing mar census care plans flowsheets sbar shift handover identityconfirmed m09">
-          <div class="role-head"><h3>8. Nursing &amp; MAR</h3><span class="role-badge clinical">Ward Care · M09</span></div>
-          <p class="muted">Coordinates inpatient ward care, vitals flowsheets, shift handovers, and medication administration.</p>
-          <strong>Responsibilities:</strong>
+        <!-- Role 8 -->
+        <article class="role-card" data-search="clinician governance requester reviewer credentials privileges dual control #245 m02">
+          <div class="role-head"><h3>8. Clinician Governance (Requester &amp; Reviewer)</h3><span class="role-badge restricted">Dual-Control #245 · M02</span></div>
+          <p class="muted">Enforces independent two-person verification of medical credentials and hospital/department privileges before clinical signing is enabled.</p>
           <ul>
-            <li>Monitor ward census, create nursing assessments, care plans, and assign shift tasks.</li>
-            <li>Record vitals flowsheets, SBAR shift handovers, and administer medications in MAR with mandatory <code>IdentityConfirmed</code> verification.</li>
+            <li><strong>Clinician Requester:</strong> Links staff member to clinician profile and submits medical license/credential evidence.</li>
+            <li><strong>Clinician Reviewer:</strong> Separate independent actor who verifies credentials and grants/revokes hospital &amp; department privileges.</li>
           </ul>
-          <div class="howto"><strong>How to Use:</strong> Open <em>Nursing &amp; MAR workspace</em>, select an admitted patient, confirm patient identity before recording MAR doses or exceptions, and log SBAR handover at shift change.</div>
-          <div class="boundary"><strong>Boundary:</strong> Medication Administration (MAR) is strictly separated from Pharmacy dispensing and stock inventory.</div>
+          <div class="howto"><strong>How to Use:</strong> Requester submits credential dossier in <em>Clinical governance</em>; an independent Reviewer opens the pending queue and clicks <em>Verify &amp; approve privileges</em>.</div>
+          <div class="boundary"><strong>Boundary:</strong> Strict zero self-approval — requester and reviewer must be different user identities.</div>
+          <div class="two-shots">
+            <div class="shot-card">
+              <div class="shot-toolbar">
+                <span class="shot-toolbar-title">Clinician Requester</span>
+                <div class="shot-actions"><button class="shot-btn" onclick="openLightbox('screenshots/11-clinician-requester.png')">Zoom</button></div>
+              </div>
+              <div class="shot-stage" onclick="openLightbox('screenshots/11-clinician-requester.png')">
+                <img src="screenshots/11-clinician-requester.png" alt="Clinician Requester" />
+              </div>
+            </div>
+            <div class="shot-card">
+              <div class="shot-toolbar">
+                <span class="shot-toolbar-title">Independent Clinician Reviewer</span>
+                <div class="shot-actions"><button class="shot-btn" onclick="openLightbox('screenshots/12-clinician-reviewer.png')">Zoom</button></div>
+              </div>
+              <div class="shot-stage" onclick="openLightbox('screenshots/12-clinician-reviewer.png')">
+                <img src="screenshots/12-clinician-reviewer.png" alt="Clinician Reviewer" />
+              </div>
+            </div>
+          </div>
         </article>
 
-        <article class="role-card" data-search="pharmacy pharmacist handoff fefo dispense batch recall substitution intervention m14">
-          <div class="role-head"><h3>9. Pharmacy &amp; Dispensing</h3><span class="role-badge">Medication Supply · M14</span></div>
-          <p class="muted">Acknowledges signed e-prescriptions, allocates FEFO inventory batches, dispenses medications, and manages recalls.</p>
-          <strong>Responsibilities:</strong>
+        <!-- Role 9 -->
+        <article class="role-card" data-search="nursing mar census care plans flowsheets sbar shift handover pharmacy fefo dispense m09 m14">
+          <div class="role-head"><h3>9. Nursing MAR &amp; Pharmacy FEFO</h3><span class="role-badge clinical">Ward Care &amp; Supply · M09 / M14</span></div>
+          <p class="muted">Separates clinical medication dispensing (Pharmacy) from ward medication administration (Nursing MAR) for patient safety.</p>
           <ul>
-            <li>Acknowledge or reject (with reason) pending signed e-prescription hand-offs.</li>
-            <li>Manage inventory lots/expiry, allocate stock via <strong>FEFO (First-Expired, First-Out)</strong>, perform full/partial dispenses, log interventions/substitutions, handle returns/wastage, and execute batch recalls.</li>
+            <li><strong>Nursing (M09):</strong> Monitor ward census, create care plans, log vitals &amp; SBAR shift handovers, and administer MAR doses with mandatory <code>IdentityConfirmed</code>.</li>
+            <li><strong>Pharmacy (M14):</strong> Acknowledge/reject signed e-Rx hand-offs, allocate batches via <strong>FEFO</strong>, dispense full/partial quantities, log interventions/substitutions, handle returns/wastage, and execute batch recalls.</li>
           </ul>
-          <div class="howto"><strong>How to Use:</strong> Open <em>Pharmacy</em> → acknowledge incoming prescription hand-offs → select FEFO lot → record dispense quantity and patient counselling/interventions.</div>
-          <div class="boundary"><strong>Boundary:</strong> Cannot alter signed clinical prescriptions or record Nursing MAR administrations.</div>
+          <div class="howto"><strong>How to Use:</strong> Pharmacists work in <em>Pharmacy → Pending Hand-offs &amp; FEFO Dispense</em>; Nurses use <em>Nursing &amp; MAR</em> and confirm patient identity before recording each dose.</div>
+          <div class="boundary"><strong>Boundary:</strong> Pharmacy cannot record MAR administrations; Nursing cannot alter signed prescriptions or dispense pharmacy stock.</div>
         </article>
 
+        <!-- Role 10 -->
         <article class="role-card" data-search="diagnostics lis radiology pacs dicom blood bank crossmatch ot who checklist icu emergency specialty m07 m10 m11 m12 m13 m15 m16">
           <div class="role-head"><h3>10. Diagnostics &amp; Acute Care Teams</h3><span class="role-badge clinical">Clinical Support · M07 / M10–M13 / M15–M16</span></div>
           <p class="muted">Executes lab testing, imaging, blood transfusion, emergency triage, surgical safety, ICU monitoring, and specialty sessions.</p>
-          <strong>Responsibilities:</strong>
           <ul>
             <li><strong>LIS (M12) &amp; RIS/PACS (M13):</strong> Track lab specimens, attach DICOM Study UIDs, and verify immutable diagnostic reports.</li>
             <li><strong>Blood Bank (M15):</strong> Manage blood units, enforce mandatory <strong>Crossmatch-before-issue</strong> (<code>409</code> if missing), and log reactions.</li>
-            <li><strong>ED (M07), OT (M10), ICU (M11), Specialty (M16):</strong> Record triage acuity, enforce <strong>WHO Surgical Safety Checklist</strong> gate before OT start (<code>409</code>), ICU APACHE/SOFA flowsheets, and Dialysis/Oncology/Cardio/Physio sessions.</li>
+            <li><strong>ED (M07), OT (M10), ICU (M11), Specialty (M16):</strong> Triage acuity, enforce <strong>WHO Surgical Safety Checklist</strong> gate before OT start (<code>409</code>), ICU APACHE/SOFA flowsheets, and Dialysis/Oncology/Cardio/Physio sessions.</li>
           </ul>
           <div class="howto"><strong>How to Use:</strong> Open <em>Diagnostics &amp; Acute Care</em> workspace and select the relevant tab (ED, OT, ICU, LIS, RIS, Blood Bank, or Specialty).</div>
           <div class="boundary"><strong>Boundary:</strong> Verified diagnostic reports are immutable; Blood Issue and OT Start hard-block on missing safety gates.</div>
         </article>
 
-        <article class="role-card" data-search="finance insurance tpa pmjay accounting gl procurement po grn stock valuation m18 m19 m20">
-          <div class="role-head"><h3>11. Finance, Insurance &amp; Procurement</h3><span class="role-badge">RCM &amp; Supply Chain · M18 / M19 / M20</span></div>
-          <p class="muted">Manages payer claims, balanced double-entry accounting, and end-to-end hospital procurement.</p>
-          <strong>Responsibilities:</strong>
+        <!-- Role 11 -->
+        <article class="role-card" data-search="assets procurement vendor manager inventory po grn stock valuation pm calibration m18 m19 m20 m21">
+          <div class="role-head"><h3>11. Assets, Procurement &amp; Finance</h3><span class="role-badge">Supply Chain &amp; RCM · M18–M21</span></div>
+          <p class="muted">Manages biomedical assets, preventive maintenance, hospital procurement, insurance/TPA claims, and double-entry GL accounting.</p>
           <ul>
-            <li><strong>Insurance / TPA (M18):</strong> Submit pre-authorizations, claims, and adjudications (<code>Approved &lt;= Claimed</code>).</li>
-            <li><strong>Accounting &amp; GL (M19):</strong> Post balanced double-entry journal entries (<code>Debit == Credit &gt; 0</code>).</li>
-            <li><strong>Procurement (M20):</strong> Manage vendors, requisitions, quotations/comparisons, maker-checker Purchase Orders, GRN inspections, store stock ledger, transfers, adjustments, and valuation.</li>
+            <li><strong>Assets (M21):</strong> Asset inventory, service history, due worklist, PM work orders, calibration &amp; utilities.</li>
+            <li><strong>Procurement (M20):</strong> Vendors, requisitions, quotations/comparisons, maker-checker POs, GRN inspections, stock ledger, transfers, valuation.</li>
+            <li><strong>Insurance (M18) &amp; GL (M19):</strong> Pre-auths/claims (<code>Approved &lt;= Claimed</code>) and balanced double-entry journals (<code>Debit == Credit &gt; 0</code>).</li>
           </ul>
-          <div class="howto"><strong>How to Use:</strong> Use <em>Procurement</em> tabs for Requisitions → Quotations → PO Approval → GRN; use <em>Wave 3 Operations</em> for Insurance Claims and Balanced GL Journals.</div>
-          <div class="boundary"><strong>Boundary:</strong> Negative stock is prevented server-side; maker-checker prevents self-approval on POs and billing refunds.</div>
+          <div class="howto"><strong>How to Use:</strong> Open <em>Assets</em> for equipment &amp; PM, <em>Procurement</em> for Requisitions → PO → GRN, and <em>Wave 3 Operations</em> for TPA claims and GL entries.</div>
+          <div class="boundary"><strong>Boundary:</strong> Negative stock is blocked server-side; maker-checker prevents self-approval on POs and billing refunds.</div>
+          <div class="two-shots">
+            <div class="shot-card">
+              <div class="shot-toolbar">
+                <span class="shot-toolbar-title">Asset Inventory Manager (M21)</span>
+                <div class="shot-actions"><button class="shot-btn" onclick="openLightbox('screenshots/13-asset-inventory-manager.png')">Zoom</button></div>
+              </div>
+              <div class="shot-stage" onclick="openLightbox('screenshots/13-asset-inventory-manager.png')">
+                <img src="screenshots/13-asset-inventory-manager.png" alt="Asset Inventory Manager" />
+              </div>
+            </div>
+            <div class="shot-card">
+              <div class="shot-toolbar">
+                <span class="shot-toolbar-title">Procurement Vendor Manager (M20)</span>
+                <div class="shot-actions"><button class="shot-btn" onclick="openLightbox('screenshots/14-vendor-manager.png')">Zoom</button></div>
+              </div>
+              <div class="shot-stage" onclick="openLightbox('screenshots/14-vendor-manager.png')">
+                <img src="screenshots/14-vendor-manager.png" alt="Vendor Manager" />
+              </div>
+            </div>
+          </div>
         </article>
 
+        <!-- Role 12 -->
         <article class="role-card" data-search="gated held hr payroll m22 patient portal mobile m23 otp m24 telemedicine m25 interop abdm fhir m30 ai m38 iot m39">
           <div class="role-head"><h3>12. Ecosystem, Gated &amp; Held Capabilities</h3><span class="role-badge restricted">M22–M25 / M30 / M38 / M39</span></div>
-          <p class="muted">Interoperability and telemedicine are technically active under consent; restricted modules stay safely gated until external sign-off.</p>
-          <strong>Active Technical Capabilities:</strong>
+          <p class="muted">Interoperability and telemedicine are active under consent; restricted modules stay safely server-locked until external sign-off.</p>
           <ul>
             <li><strong>Telemedicine (M25) &amp; CRM (M24 log):</strong> Virtual sessions and communication logs require verified patient consent (<code>409 BlockedNoConsent</code> otherwise).</li>
             <li><strong>Interoperability (M30):</strong> ABDM / FHIR R4 / HL7 v2 / DICOM message queue.</li>
           </ul>
-          <div class="boundary"><strong>Gated / Held Until External Approval:</strong> <strong>M22</strong> (HR Roster), <strong>M23</strong> (Patient Portal &amp; <code>HeapCare.Mobile</code> SDK), <strong>M38</strong> (AI Suggestions — human-review only), and <strong>M39</strong> (IoT Readings) return <code>409 Conflict</code> until <code>TenantEntitlement.ActivationGateStatus == "Approved"</code>. <strong>M24 <code>HeapCare.OtpService</code></strong> enforces <code>SecurityHoldActive</code> until SMTP revocation confirmation.</div>
+          <div class="boundary"><strong>Gated / Held Until External Approval:</strong> <strong>M22</strong> (HR Roster), <strong>M23</strong> (Patient Portal &amp; <code>HeapCare.Mobile</code>), <strong>M38</strong> (AI Suggestions — human-review only), and <strong>M39</strong> (IoT Readings) return <code>409 Conflict</code> until <code>ActivationGateStatus == "Approved"</code>. <strong>M24 <code>HeapCare.OtpService</code></strong> enforces <code>SecurityHoldActive</code> until SMTP revocation confirmation.</div>
         </article>
       </div>
     </section>
 
-    <!-- 5. Complete 40-Module Directory -->
+    <!-- 5. Observability Stack -->
+    <section id="obs" class="block">
+      <h2>5. SRE &amp; Observability Stack (M36 · PHI-Redacted Telemetry)</h2>
+      <p class="muted">Live OpenTelemetry traces, Prometheus metrics, and Elasticsearch/Kibana logs running in the local Docker stack.</p>
+      <div class="two-shots" style="grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));">
+        <div class="shot-card">
+          <div class="shot-toolbar"><span class="shot-toolbar-title">Jaeger Distributed Traces</span><div class="shot-actions"><button class="shot-btn" onclick="openLightbox('screenshots/16-jaeger-traces.png')">Zoom</button></div></div>
+          <div class="shot-stage" onclick="openLightbox('screenshots/16-jaeger-traces.png')"><img src="screenshots/16-jaeger-traces.png" alt="Jaeger Traces" /></div>
+        </div>
+        <div class="shot-card">
+          <div class="shot-toolbar"><span class="shot-toolbar-title">Prometheus Scrape Targets</span><div class="shot-actions"><button class="shot-btn" onclick="openLightbox('screenshots/17-prometheus-targets.png')">Zoom</button></div></div>
+          <div class="shot-stage" onclick="openLightbox('screenshots/17-prometheus-targets.png')"><img src="screenshots/17-prometheus-targets.png" alt="Prometheus Targets" /></div>
+        </div>
+        <div class="shot-card">
+          <div class="shot-toolbar"><span class="shot-toolbar-title">Kibana Structured Logs</span><div class="shot-actions"><button class="shot-btn" onclick="openLightbox('screenshots/18-kibana-logs.png')">Zoom</button></div></div>
+          <div class="shot-stage" onclick="openLightbox('screenshots/18-kibana-logs.png')"><img src="screenshots/18-kibana-logs.png" alt="Kibana Logs" /></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. Complete 40-Module Directory -->
     <section id="modules" class="block">
-      <h2>5. Complete 40-Module Directory (M01–M40)</h2>
+      <h2>6. Complete 40-Module Directory (M01–M40)</h2>
       <table>
         <thead>
           <tr><th>ID</th><th>Module</th><th>Primary Users</th><th>Key Capabilities</th><th>Status</th></tr>
@@ -549,6 +861,10 @@
     </section>
   </main>
 
+  <div id="lightbox" onclick="closeLightbox()">
+    <img id="lightboxImg" src="" alt="Zoomed screenshot" />
+  </div>
+
   <script>
     function filterGuide() {
       const q = (document.getElementById("roleSearch").value || "").trim().toLowerCase();
@@ -556,6 +872,18 @@
         const hay = (card.getAttribute("data-search") + " " + card.innerText).toLowerCase();
         card.style.display = !q || hay.includes(q) ? "" : "none";
       });
+    }
+    function toggleHighlights(btn) {
+      const card = btn.closest(".shot-card");
+      if (card) card.classList.toggle("hide-highlights");
+    }
+    function openLightbox(src) {
+      const lb = document.getElementById("lightbox");
+      document.getElementById("lightboxImg").src = src;
+      lb.classList.add("open");
+    }
+    function closeLightbox() {
+      document.getElementById("lightbox").classList.remove("open");
     }
   </script>
 </body>
