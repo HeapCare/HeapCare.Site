@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>HeapCare — Complete User Guide, Role Handbook &amp; 3D Architecture</title>
+  <style>
+    :root {
+      --bg: #08101d;
+      --surface: #0f1b2e;
+      --surface-2: #162640;
+      --border: #253b5e;
+      --text: #e6eefb;
+      --muted: #98aecb;
+      --accent: #38bdf8;
+      --teal: #14b8a6;
+      --green: #10b981;
+      --amber: #f59e0b;
+      --rose: #f43f5e;
+      --purple: #a78bfa;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: radial-gradient(circle at top right, #112545 0%, var(--bg) 55%);
+      color: var(--text);
+      line-height: 1.6;
+    }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    header.hero {
+      padding: 2.5rem 2rem 2rem;
+      border-bottom: 1px solid var(--border);
+      background: linear-gradient(135deg, rgba(20,184,166,.12), rgba(56,189,248,.08) 50%, rgba(15,27,46,.95));
+    }
+    .container { max-width: 1320px; margin: 0 auto; padding: 0 1.5rem; }
+    .pill {
+      display: inline-block; padding: .25rem .75rem; border-radius: 999px;
+      font-size: .78rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase;
+      background: rgba(20,184,166,.16); color: var(--teal); border: 1px solid rgba(20,184,166,.35);
+    }
+    h1 { margin: .6rem 0 .4rem; font-size: 2.1rem; line-height: 1.2; }
+    .lead { color: var(--muted); max-width: 860px; margin: 0 0 1.25rem; font-size: 1.02rem; }
+    .quick-nav {
+      display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1rem;
+    }
+    .quick-nav a {
+      background: var(--surface-2); border: 1px solid var(--border); color: var(--text);
+      padding: .4rem .85rem; border-radius: 8px; font-size: .86rem; font-weight: 600;
+    }
+    .quick-nav a:hover { border-color: var(--accent); text-decoration: none; }
+    main { padding: 2rem 0 4rem; }
+    section.block { margin-bottom: 3rem; }
+    h2 { font-size: 1.45rem; margin: 0 0 .75rem; border-left: 4px solid var(--teal); padding-left: .75rem; }
+    h3 { font-size: 1.12rem; margin: 0 0 .35rem; color: var(--accent); }
+    .muted { color: var(--muted); }
+
+    /* 3D Isometric Architecture Stack */
+    .iso-stage {
+      perspective: 1400px;
+      padding: 2.2rem 1rem 3rem;
+      background: linear-gradient(180deg, rgba(15,27,46,.9), rgba(8,16,29,.95));
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+    }
+    .iso-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 1.5rem;
+      transform-style: preserve-3d;
+    }
+    .iso-card {
+      position: relative;
+      background: linear-gradient(145deg, #1a2d4c, #101e34);
+      border: 1px solid #304b75;
+      border-radius: 14px;
+      padding: 1.15rem;
+      transform: rotateX(10deg) rotateY(-8deg) translateZ(0);
+      box-shadow: -10px 14px 28px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.08);
+      transition: transform .28s ease, box-shadow .28s ease, border-color .28s ease;
+    }
+    .iso-card:hover {
+      transform: rotateX(0deg) rotateY(0deg) translateY(-6px) translateZ(18px);
+      border-color: var(--teal);
+      box-shadow: 0 18px 34px rgba(20,184,166,.22);
+    }
+    .iso-layer {
+      font-size: .72rem; font-weight: 700; text-transform: uppercase; letter-spacing: .06em;
+      color: var(--teal); margin-bottom: .35rem;
+    }
+    .iso-card h4 { margin: 0 0 .4rem; font-size: 1.05rem; color: #fff; }
+    .iso-card p { margin: 0; font-size: .86rem; color: var(--muted); }
+
+    /* Flow Diagram Cards */
+    .flow-wrap {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+      padding: 1.25rem; margin-bottom: 1.5rem; overflow-x: auto;
+    }
+    .flow-title { font-weight: 700; margin: 0 0 .6rem; color: #fff; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: .5rem; }
+    .flow-svg { width: 100%; min-width: 780px; height: auto; display: block; }
+
+    /* Role Cards */
+    .search-bar {
+      display: flex; gap: .75rem; flex-wrap: wrap; margin-bottom: 1.25rem;
+    }
+    .search-bar input {
+      flex: 1; min-width: 240px; padding: .65rem .9rem; border-radius: 10px;
+      border: 1px solid var(--border); background: var(--surface); color: var(--text); font-size: .95rem;
+    }
+    .role-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(460px, 1fr)); gap: 1.25rem;
+    }
+    @media (max-width: 560px) { .role-grid { grid-template-columns: 1fr; } }
+    .role-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+      padding: 1.35rem; display: flex; flex-direction: column; gap: .65rem;
+    }
+    .role-head { display: flex; justify-content: space-between; align-items: flex-start; gap: .75rem; flex-wrap: wrap; }
+    .role-badge {
+      font-size: .72rem; font-weight: 700; padding: .2rem .55rem; border-radius: 999px;
+      background: rgba(56,189,248,.14); color: var(--accent); border: 1px solid rgba(56,189,248,.35);
+    }
+    .role-badge.clinical { background: rgba(16,185,129,.14); color: var(--green); border-color: rgba(16,185,129,.35); }
+    .role-badge.restricted { background: rgba(245,158,11,.14); color: var(--amber); border-color: rgba(245,158,11,.35); }
+    .role-card ul, .role-card ol { margin: .15rem 0; padding-left: 1.2rem; font-size: .9rem; }
+    .role-card li { margin-bottom: .25rem; }
+    .boundary {
+      background: rgba(244,63,94,.08); border: 1px solid rgba(244,63,94,.28); border-radius: 8px;
+      padding: .55rem .75rem; font-size: .84rem; color: #fecdd3;
+    }
+    .howto {
+      background: rgba(20,184,166,.08); border: 1px solid rgba(20,184,166,.28); border-radius: 8px;
+      padding: .65rem .8rem; font-size: .86rem;
+    }
+    code { background: #091220; padding: .12rem .35rem; border-radius: 4px; font-size: .85em; color: #7dd3fc; }
+
+    /* 40-Module Matrix Table */
+    table { width: 100%; border-collapse: collapse; background: var(--surface); border-radius: 12px; overflow: hidden; font-size: .88rem; }
+    th, td { padding: .65rem .8rem; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; }
+    th { background: var(--surface-2); color: #fff; font-weight: 700; position: sticky; top: 0; }
+    tr:hover td { background: rgba(56,189,248,.05); }
+    .status-tag { display: inline-block; padding: .15rem .5rem; border-radius: 6px; font-size: .74rem; font-weight: 700; }
+    .st-ok { background: rgba(16,185,129,.16); color: var(--green); }
+    .st-gate { background: rgba(245,158,11,.16); color: var(--amber); }
+    .st-hold { background: rgba(244,63,94,.16); color: var(--rose); }
+  </style>
+</head>
+<body>
+  <header class="hero">
+    <div class="container">
+      <span class="pill">HeapCare Platform Documentation &amp; User Guide</span>
+      <h1>HeapCare Complete User &amp; Role Handbook (M01–M40)</h1>
+      <p class="lead">
+        A realistic, role-by-role operational guide covering every HeapCare user persona, exact responsibilities,
+        security boundaries, step-by-step usage workflows, 3D architecture, and end-to-end flow diagrams across all 40 hospital modules.
+      </p>
+      <div class="quick-nav">
+        <a href="#arch-3d">3D Platform Architecture</a>
+        <a href="#flows">End-to-End Flow Diagrams</a>
+        <a href="#roles">User Roles &amp; How to Use</a>
+        <a href="#auth-pw">Login &amp; Change Password</a>
+        <a href="#modules">All 40 Modules Directory</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- 1. 3D Isometric Architecture -->
+    <section id="arch-3d" class="block">
+      <h2>1. 3D Isometric Platform Architecture &amp; Boundary Model</h2>
+      <p class="muted">Hover any layer to inspect how HeapCare isolates tenants, hospitals, clinical authority, and infrastructure.</p>
+      <div class="iso-stage">
+        <div class="iso-grid">
+          <div class="iso-card">
+            <div class="iso-layer">Layer 1 · Identity &amp; Multi-Tenancy</div>
+            <h4>Keycloak OIDC + Tenant Control</h4>
+            <p>Authorization Code + PKCE sign-in, validated <code>iss</code>/<code>sub</code> claims, Platform Operator lifecycle, Tenant Admin <code>FacilitySite</code> hierarchy, and self-service <code>POST /api/v1/me/password</code>.</p>
+          </div>
+          <div class="iso-card">
+            <div class="iso-layer">Layer 2 · Front Desk &amp; Revenue</div>
+            <h4>Registration, Queue &amp; RCM</h4>
+            <p>MRN registration, MPI two-person merge review, appointments &amp; waitlist, live OPD token queue, charge capture, deposits, multi-invoice payments, maker-checker refunds, and GL journals.</p>
+          </div>
+          <div class="iso-card">
+            <div class="iso-layer">Layer 3 · Clinical &amp; Acute Care</div>
+            <h4>OPD, EHR, IPD, Nursing, OT/ICU</h4>
+            <p>Identity-confirmed OPD notes, ADR-022 WHO ICD-10 / NRCES SNOMED-CT diagnoses, e-Rx, IPD 6-state bed lifecycle, Nursing MAR, ED triage, OT WHO checklist gate, and ICU flowsheets.</p>
+          </div>
+          <div class="iso-card">
+            <div class="iso-layer">Layer 4 · Diagnostics &amp; Supply Chain</div>
+            <h4>LIS, RIS, Blood Bank, Pharmacy, M20</h4>
+            <p>Immutable verified lab/radiology reports, Blood Bank crossmatch gate, Pharmacy FEFO dispensing &amp; batch recall, Procurement quotations, maker-checker POs, GRN inspection, and asset PM.</p>
+          </div>
+          <div class="iso-card">
+            <div class="iso-layer">Layer 5 · Security, Privacy &amp; Ops</div>
+            <h4>Audit, DPDP, OTel &amp; Encrypted DR</h4>
+            <p>Break-glass &amp; non-self access reviews, DPDP consents &amp; DSRs, OpenTelemetry + Jaeger + Prometheus + Kibana (PHI-redacted), and AES-256-CBC+HMAC encrypted PITR backups.</p>
+          </div>
+          <div class="iso-card">
+            <div class="iso-layer">Layer 6 · Gated &amp; Held Modules</div>
+            <h4>M22, M23, M24, M38, M39</h4>
+            <p>HR Roster (M22), Patient Portal &amp; <code>HeapCare.Mobile</code> (M23), AI Ops (M38), and IoT (M39) stay server-locked (<code>409</code>) until approved. <code>HeapCare.OtpService</code> (M24) enforces Security Hold.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. End-to-End Flow Diagrams -->
+    <section id="flows" class="block">
+      <h2>2. End-to-End Hospital Workflow Diagrams</h2>
+
+      <div class="flow-wrap">
+        <div class="flow-title"><span>Flow A · Patient Journey: Registration → Queue → Doctor OPD → ADR-022 Diagnosis → Pharmacy FEFO → Billing</span><span class="role-badge clinical">Front-Desk + Clinical + Pharmacy</span></div>
+        <svg class="flow-svg" viewBox="0 0 1120 155" xmlns="http://www.w3.org/2000/svg">
+          <defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8"/></marker></defs>
+          <rect x="10" y="25" width="150" height="90" rx="10" fill="#162640" stroke="#38bdf8"/>
+          <text x="85" y="55" fill="#fff" font-size="13" font-weight="700" text-anchor="middle">1. Register &amp; MRN</text>
+          <text x="85" y="75" fill="#98aecb" font-size="11" text-anchor="middle">PatientRegistrar</text>
+          <text x="85" y="92" fill="#98aecb" font-size="11" text-anchor="middle">MPI duplicate check</text>
+          <line x1="160" y1="70" x2="195" y2="70" stroke="#38bdf8" stroke-width="2" marker-end="url(#arr)"/>
+
+          <rect x="198" y="25" width="150" height="90" rx="10" fill="#162640" stroke="#38bdf8"/>
+          <text x="273" y="55" fill="#fff" font-size="13" font-weight="700" text-anchor="middle">2. Queue / Appt</text>
+          <text x="273" y="75" fill="#98aecb" font-size="11" text-anchor="middle">Token # issued</text>
+          <text x="273" y="92" fill="#98aecb" font-size="11" text-anchor="middle">No PHI on queue board</text>
+          <line x1="348" y1="70" x2="383" y2="70" stroke="#38bdf8" stroke-width="2" marker-end="url(#arr)"/>
+
+          <rect x="386" y="25" width="165" height="90" rx="10" fill="#11332b" stroke="#10b981"/>
+          <text x="468" y="52" fill="#fff" font-size="13" font-weight="700" text-anchor="middle">3. OPD Consultation</text>
+          <text x="468" y="72" fill="#a7f3d0" font-size="11" text-anchor="middle">Verified ClinicalUser</text>
+          <text x="468" y="89" fill="#a7f3d0" font-size="11" text-anchor="middle">Confirm ID → Sign Note</text>
+          <line x1="551" y1="70" x2="586" y2="70" stroke="#38bdf8" stroke-width="2" marker-end="url(#arr)"/>
+
+          <rect x="589" y="25" width="165" height="90" rx="10" fill="#11332b" stroke="#10b981"/>
+          <text x="671" y="52" fill="#fff" font-size="13" font-weight="700" text-anchor="middle">4. Chart &amp; e-Rx</text>
+          <text x="671" y="72" fill="#a7f3d0" font-size="11" text-anchor="middle">ICD-10 / SNOMED-CT</text>
+          <text x="671" y="89" fill="#a7f3d0" font-size="11" text-anchor="middle">Sign e-Rx → Handoff</text>
+          <line x1="754" y1="70" x2="789" y2="70" stroke="#38bdf8" stroke-width="2" marker-end="url(#arr)"/>
+
+          <rect x="792" y="25" width="150" height="90" rx="10" fill="#162640" stroke="#14b8a6"/>
+          <text x="867" y="52" fill="#fff" font-size="13" font-weight="700" text-anchor="middle">5. Pharmacy FEFO</text>
+          <text x="867" y="72" fill="#99f6e4" font-size="11" text-anchor="middle">Ack → Reserve Lots</text>
+          <text x="867" y="89" fill="#99f6e4" font-size="11" text-anchor="middle">Dispense (separate MAR)</text>
+          <line x1="942" y1="70" x2="977" y2="70" stroke="#38bdf8" stroke-width="2" marker-end="url(#arr)"/>
+
+          <rect x="980" y="25" width="130" height="90" rx="10" fill="#162640" stroke="#f59e0b"/>
+          <text x="1045" y="52" fill="#fff" font-size="13" font-weight="700" text-anchor="middle">6. Billing RCM</text>
+          <text x="1045" y="72" fill="#fde68a" font-size="11" text-anchor="middle">Invoice &amp; Payment</text>
+          <text x="1045" y="89" fill="#fde68a" font-size="11" text-anchor="middle">Receipt &amp; GL Post</text>
+        </svg>
+      </div>
+
+      <div class="flow-wrap">
+        <div class="flow-title"><span>Flow B · Inpatient (IPD), Nursing MAR, OT WHO Gate &amp; Diagnostics</span><span class="role-badge">Dual-Control Admission &amp; Bed Safety</span></div>
+        <svg class="flow-svg" viewBox="0 0 1120 155" xmlns="http://www.w3.org/2000/svg">
+          <rect x="10" y="25" width="170" height="90" rx="10" fill="#11332b" stroke="#10b981"/>
+          <text x="95" y="52" fill="#fff" font-size="13" font-weight="700" text-anchor="middle">1. IPD Request</text>
+          <text x="95" y="72" fill="#a7f3d0" font-size="11" text-anchor="middle">Doctor (Signed OPD)</text>
+          <text x="95" y="89" fill="#a7f3d0" font-size="11" text-anchor="middle">Cannot self-approve</text>
+          <line x1="180" y1="70" x2="215" y2="70" stroke="#38bdf8" stroke-width="2" marker-end="url(#arr)"/>
+
+          <rect x="218" y="25" width="175" height="90" rx="10" fill="#162640" stroke="#38bdf8"/>
+          <text x="305" y="52" fill="#fff" font-size="13" font-weight="700" text-anchor="middle">2. Coordinator Approve</text>
+          <text x="305" y="72" fill="#98aecb" font-size="11" text-anchor="middle">Creates IPD Episode</text>
+          <text x="305" y="89" fill="#98aecb" font-size="11" text-anchor="middle">6-State Bed Allocation</text>
+          <line x1="393" y1="70" x2="428" y2="70" stroke="#38bdf8" stroke-width="2" marker-end="url(#arr)"/>
+
+          <rect x="431" y="25" width="170" height="90" rx="10" fill="#162640" stroke="#14b8a6"/>
+          <text x="516" y="52" fill="#fff" font-size="13" font-weight="700" text-anchor="middle">3. Nursing &amp; MAR</text>
+          <text x="516" y="72" fill="#99f6e4" font-size="11" text-anchor="middle">Census · Care Plan · SBAR</text>
+          <text x="516" y="89" fill="#99f6e4" font-size="11" text-anchor="middle">MAR (IdentityConfirmed)</text>
+          <line x1="601" y1="70" x2="636" y2="70" stroke="#38bdf8" stroke-width="2" marker-end="url(#arr)"/>
+
+          <rect x="639" y="25" width="215" height="90" rx="10" fill="#2a1c38" stroke="#a78bfa"/>
+          <text x="746" y="52" fill="#fff" font-size="13" font-weight="700" text-anchor="middle">4. LIS / RIS / Blood / OT / ICU</text>
+          <text x="746" y="72" fill="#ddd6fe" font-size="11" text-anchor="middle">OT requires WHO Checklist (409)</text>
+          <text x="746" y="89" fill="#ddd6fe" font-size="11" text-anchor="middle">Blood requires Crossmatch (409)</text>
+          <line x1="854" y1="70" x2="889" y2="70" stroke="#38bdf8" stroke-width="2" marker-end="url(#arr)"/>
+
+          <rect x="892" y="25" width="215" height="90" rx="10" fill="#162640" stroke="#f59e0b"/>
+          <text x="999" y="52" fill="#fff" font-size="13" font-weight="700" text-anchor="middle">5. Discharge &amp; Settlement</text>
+          <text x="999" y="72" fill="#fde68a" font-size="11" text-anchor="middle">Bed → Cleaning → Available</text>
+          <text x="999" y="89" fill="#fde68a" font-size="11" text-anchor="middle">IPD Charges · TPA Claim · GL</text>
+        </svg>
+      </div>
+
+      <div class="flow-wrap">
+        <div class="flow-title"><span>Flow C · Clinician Governance Dual-Control (#245) &amp; Tenant/IAM Onboarding</span><span class="role-badge restricted">Zero Self-Approval</span></div>
+        <svg class="flow-svg" viewBox="0 0 1120 140" xmlns="http://www.w3.org/2000/svg">
+          <rect x="10" y="20" width="195" height="86" rx="10" fill="#162640" stroke="#38bdf8"/>
+          <text x="107" y="48" fill="#fff" font-size="13" font-weight="700" text-anchor="middle">1. Platform Operator</text>
+          <text x="107" y="68" fill="#98aecb" font-size="11" text-anchor="middle">Provision Tenant + Invite</text>
+          <text x="107" y="85" fill="#98aecb" font-size="11" text-anchor="middle">Initial TenantAdmin</text>
+          <line x1="205" y1="63" x2="245" y2="63" stroke="#38bdf8" stroke-width="2" marker-end="url(#arr)"/>
+
+          <rect x="248" y="20" width="195" height="86" rx="10" fill="#162640" stroke="#38bdf8"/>
+          <text x="345" y="48" fill="#fff" font-size="13" font-weight="700" text-anchor="middle">2. TenantAdmin</text>
+          <text x="345" y="68" fill="#98aecb" font-size="11" text-anchor="middle">Sites, Hospitals &amp; Invites</text>
+          <text x="345" y="85" fill="#98aecb" font-size="11" text-anchor="middle">Assign Non-Clinical Roles</text>
+          <line x1="443" y1="63" x2="483" y2="63" stroke="#38bdf8" stroke-width="2" marker-end="url(#arr)"/>
+
+          <rect x="486" y="20" width="205" height="86" rx="10" fill="#162640" stroke="#f59e0b"/>
+          <text x="588" y="48" fill="#fff" font-size="13" font-weight="700" text-anchor="middle">3. Clinician Link &amp; Creds</text>
+          <text x="588" y="68" fill="#fde68a" font-size="11" text-anchor="middle">Requester links staff &amp;</text>
+          <text x="588" y="85" fill="#fde68a" font-size="11" text-anchor="middle">submits license evidence</text>
+          <line x1="691" y1="63" x2="731" y2="63" stroke="#38bdf8" stroke-width="2" marker-end="url(#arr)"/>
+
+          <rect x="734" y="20" width="195" height="86" rx="10" fill="#11332b" stroke="#10b981"/>
+          <text x="831" y="48" fill="#fff" font-size="13" font-weight="700" text-anchor="middle">4. Independent Reviewer</text>
+          <text x="831" y="68" fill="#a7f3d0" font-size="11" text-anchor="middle">Separate actor verifies</text>
+          <text x="831" y="85" fill="#a7f3d0" font-size="11" text-anchor="middle">credentials &amp; privileges</text>
+          <line x1="929" y1="63" x2="969" y2="63" stroke="#38bdf8" stroke-width="2" marker-end="url(#arr)"/>
+
+          <rect x="972" y="20" width="140" height="86" rx="10" fill="#11332b" stroke="#10b981"/>
+          <text x="1042" y="48" fill="#fff" font-size="13" font-weight="700" text-anchor="middle">5. Signing Active</text>
+          <text x="1042" y="68" fill="#a7f3d0" font-size="11" text-anchor="middle">Doctor can sign</text>
+          <text x="1042" y="85" fill="#a7f3d0" font-size="11" text-anchor="middle">notes, Dx &amp; e-Rx</text>
+        </svg>
+      </div>
+    </section>
+
+    <!-- 3. Login & Self-Service Password Change -->
+    <section id="auth-pw" class="block">
+      <h2>3. Signing In &amp; Changing Your Password from the HeapCare Portal</h2>
+      <div class="role-card">
+        <p style="margin:0;">Every user signs in through <strong>Keycloak OIDC (Authorization Code + PKCE)</strong> and can update their password directly inside HeapCare:</p>
+        <ol>
+          <li>Open the HeapCare Web Workspace and click <strong>Sign in</strong>.</li>
+          <li>Enter your Keycloak username and password on the OIDC sign-in screen.</li>
+          <li>Once signed in, look at the <strong>bottom-left sidebar footer</strong> (above <em>Secure by design</em>) and click <strong>Change password</strong>.</li>
+          <li>Enter your <strong>Current password</strong>, <strong>New password</strong> (12–128 characters including uppercase, lowercase, digit, and special character), and <strong>Confirm new password</strong>, then click <strong>Update password</strong>.</li>
+          <li>HeapCare calls <code>POST /api/v1/me/password</code>, which updates your own Keycloak credential (<code>temporary: false</code>) strictly for your authenticated JWT identity.</li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- 4. Role-by-Role Handbook -->
+    <section id="roles" class="block">
+      <h2>4. User Roles, Responsibilities &amp; Step-by-Step Usage</h2>
+      <div class="search-bar">
+        <input id="roleSearch" type="search" placeholder="Filter roles or features (e.g., Doctor, Pharmacy, Billing, IPD, Break-Glass, Asset)..." oninput="filterGuide()" />
+      </div>
+
+      <div class="role-grid" id="roleGrid">
+        <article class="role-card" data-search="platform operator tenant lifecycle keycloak entitlements subscriptions m01 m35">
+          <div class="role-head"><h3>1. Platform Operator</h3><span class="role-badge">Global Control Plane · M01 / M35</span></div>
+          <p class="muted">Manages multi-tenant onboarding, commercial plans, and identity-provider account lifecycle across the platform.</p>
+          <strong>Responsibilities:</strong>
+          <ul>
+            <li>Create tenants (<code>Provisioning</code>), invite initial <code>TenantAdmin</code>, and activate/suspend/close tenants.</li>
+            <li>Inspect Keycloak user status, enable/disable accounts, and revoke active sessions.</li>
+            <li>Manage tenant entitlements &amp; activation gates (<code>M22</code>, <code>M23</code>, <code>M38</code>, <code>M39</code>) and M35 subscription quotas.</li>
+          </ul>
+          <div class="howto"><strong>How to Use:</strong> Open <em>Platform → Tenant lifecycle</em> to create a tenant, copy the one-time initial TenantAdmin invitation secret (or hand off in Dev), wait for acceptance, then click <em>Activate tenant</em>.</div>
+          <div class="boundary"><strong>Boundary:</strong> Cannot access patient records, clinical charts, OPD/IPD encounters, or hospital billing ledgers.</div>
+        </article>
+
+        <article class="role-card" data-search="tenant admin facilitysite carefacility memberships invitations sla m01 m02 m33">
+          <div class="role-head"><h3>2. Tenant Administrator</h3><span class="role-badge">Organization Scope · M01 / M02 / M33</span></div>
+          <p class="muted">Administers one organization's hospitals, physical sites, staff invitations, and non-clinical role assignments.</p>
+          <strong>Responsibilities:</strong>
+          <ul>
+            <li>Manage <code>CareFacility</code> and physical <code>FacilitySite</code> hierarchy (parent/child campuses, primary site links).</li>
+            <li>Create, resend, and revoke staff invitations; manage memberships and separately scoped role assignments.</li>
+            <li>Configure M33 Workflow &amp; SLA escalation rules.</li>
+          </ul>
+          <div class="howto"><strong>How to Use:</strong> Use <em>Administration → Team access</em> to invite users and assign scoped roles (Hospital or Department scope). Use <em>Hospital operations → Facility and beds</em> to manage physical sites.</div>
+          <div class="boundary"><strong>Boundary:</strong> Denied <code>patient.*</code>, <code>clinical.*</code>, <code>billing.*</code>, <code>facility.delete</code>, and <code>ClinicalUser</code> grants unless separately authorized.</div>
+        </article>
+
+        <article class="role-card" data-search="hospital admin custom roles assets procurement security privacy quality nabh m20 m21 m26 m27 m28 m29 m31 m32 m34">
+          <div class="role-head"><h3>3. Hospital Administrator</h3><span class="role-badge">Hospital Scope · M02 / M20 / M21 / M26–M34</span></div>
+          <p class="muted">Runs hospital-level operations, delegates governed custom roles, and oversees assets, procurement, security, privacy, and quality.</p>
+          <strong>Responsibilities:</strong>
+          <ul>
+            <li>Create hospital-scoped custom roles (e.g., Asset Manager, Procurement Vendor Manager, Clinical Chart Manager, IPD Bed Board).</li>
+            <li>Oversee M21 Assets (inventory, service history, PM work orders, calibration, utilities) and M20 Procurement (vendors, requisitions, PO maker-checker, GRNs, stock).</li>
+            <li>Manage M31 Security (break-glass sessions, non-self access reviews), M32 Privacy (DPDP consents, DSRs), M26–M29 Quality/Safety/MLC/KPIs, and M34 Document Templates.</li>
+          </ul>
+          <div class="howto"><strong>How to Use:</strong> Use <em>Roles and permissions</em> to build least-privilege custom roles and assign them in <em>Team access</em>. Open <em>Governance &amp; Facility Ops</em> or <em>Wave 3 Operations</em> for break-glass, consents, NABH, GL, and KPIs.</div>
+          <div class="boundary"><strong>Boundary:</strong> Cannot self-approve clinician credentials/privileges or access reviews; cannot inherit clinical signing rights by creating a role.</div>
+        </article>
+
+        <article class="role-card" data-search="facility manager facility viewer wards rooms beds departments read-only m01 m06">
+          <div class="role-head"><h3>4. Facility Manager &amp; Facility Viewer</h3><span class="role-badge">Structural Scope · M01</span></div>
+          <p class="muted">Maintains or audits hospital physical structure (departments, wards, rooms, beds) without touching clinical or financial data.</p>
+          <strong>Responsibilities:</strong>
+          <ul>
+            <li><strong>FacilityManager:</strong> Create and update hospitals, departments, wards, rooms, and beds.</li>
+            <li><strong>FacilityViewer:</strong> Read-only inspection of facility structure.</li>
+          </ul>
+          <div class="howto"><strong>How to Use:</strong> Navigate to <em>Hospital operations → Facility and beds</em> to inspect or add wards, rooms, and departments.</div>
+          <div class="boundary"><strong>Boundary:</strong> Both roles receive <code>403 Forbidden</code> on patient search, clinical notes, pharmacy, procurement, billing, and audit routes.</div>
+        </article>
+
+        <article class="role-card" data-search="patient registrar cashier reception registration mpi appointments waitlist queue billing deposits refunds ledger m03 m04 m17">
+          <div class="role-head"><h3>5. Patient Registrar &amp; Billing Cashier</h3><span class="role-badge">Front Desk &amp; RCM · M03 / M04 / M17</span></div>
+          <p class="muted">Manages the complete patient arrival journey and hospital revenue cycle from registration to receipt settlement.</p>
+          <strong>Responsibilities:</strong>
+          <ul>
+            <li><strong>Registration &amp; MPI (M03):</strong> Register patients, assign MRNs, prevent duplicates, and initiate two-person MPI merge reviews.</li>
+            <li><strong>Appointments &amp; Queue (M04):</strong> Manage provider availability, book/cancel appointments, manage waitlists, issue walk-in/checked-in OPD tokens.</li>
+            <li><strong>Billing &amp; RCM (M17):</strong> Capture OPD/IPD charges, collect advance deposits, allocate payments across invoices, process maker-checker refunds/credit notes, reconcile shifts, and print receipts.</li>
+          </ul>
+          <div class="howto"><strong>How to Use:</strong> Start in <em>Patient desk</em> or <em>Register a patient</em> → check in via <em>Appointments</em> or <em>Arrival queue</em> → open <em>Billing and payments</em> to generate invoices, take payment, and print keyboard-accessible receipts.</div>
+          <div class="boundary"><strong>Boundary:</strong> Patient identity on billing ledgers is minimized to Name + hospital-scoped MRN (<code>#254</code>); no clinical note or diagnosis write access.</div>
+        </article>
+
+        <article class="role-card" data-search="doctor clinical user opd encounter ehr chart icd-10 snomed-ct adr-022 prescription ipd request m05 m06 m08">
+          <div class="role-head"><h3>6. Doctor / Clinical User (Verified vs Unverified)</h3><span class="role-badge clinical">Clinical Scope · M05 / M08 / M06</span></div>
+          <p class="muted">Delivers outpatient clinical care, longitudinal charting, structured diagnosis coding, e-prescribing, and IPD admission requests.</p>
+          <strong>Responsibilities:</strong>
+          <ul>
+            <li><strong>OPD Consultation (M05):</strong> Open queue visits, confirm patient identity, document Chief Complaint / History / Exam / Assessment / Plan, sign notes (immutable), and add append-only amendments.</li>
+            <li><strong>Patient Chart (M08):</strong> Record allergies, narrative problem lists, medication reconciliation, and <strong>ADR-022 ICD-10 / SNOMED-CT structured diagnoses</strong> (with append-only corrections).</li>
+            <li><strong>e-Prescription &amp; IPD:</strong> Draft, sign, cancel, and reissue e-prescriptions (emitting pending pharmacy hand-offs); request IPD admission from a signed encounter.</li>
+          </ul>
+          <div class="howto"><strong>How to Use:</strong> Open <em>Clinical worklist</em> → select Department &amp; Date → click <em>Open encounter</em> → check <em>I have verified the patient identity before documenting</em> → complete note, structured diagnoses, and e-Rx → <em>Review and sign</em>.</div>
+          <div class="boundary"><strong>Boundary:</strong> Unverified <code>ClinicalUser</code> accounts can save drafts only and receive <code>403</code> on signing/amending. Doctors cannot dispense pharmacy stock or self-approve their own IPD requests.</div>
+        </article>
+
+        <article class="role-card" data-search="ipd coordinator inpatient beds reserved occupied cleaning blocked override discharge m06">
+          <div class="role-head"><h3>7. IPD Coordinator &amp; Bed Operations</h3><span class="role-badge">Inpatient Admissions · M06</span></div>
+          <p class="muted">Reviews clinician admission requests and manages the 6-state hospital bed lifecycle independently from clinical requests.</p>
+          <strong>Responsibilities:</strong>
+          <ul>
+            <li>Approve or reject pending OPD-linked IPD admission requests (approval creates an inpatient episode without auto-placing a bed).</li>
+            <li>Manage 6-state beds (<code>Available</code>, <code>Reserved</code>, <code>Occupied</code>, <code>Cleaning</code>, <code>Blocked</code>, <code>Maintenance</code>), transfers, blocked-bed overrides (audited), and discharges.</li>
+          </ul>
+          <div class="howto"><strong>How to Use:</strong> Open <em>Admission decisions</em> to approve/reject requests, then use <em>Facility and beds → Bed operational board</em> to reserve, assign, transfer, clean, or discharge beds.</div>
+          <div class="boundary"><strong>Boundary:</strong> Cannot self-approve own clinical requests; baseline system roles stay denied <code>inpatient.admit</code> unless explicitly delegated under `#200`.</div>
+        </article>
+
+        <article class="role-card" data-search="nursing mar census care plans flowsheets sbar shift handover identityconfirmed m09">
+          <div class="role-head"><h3>8. Nursing &amp; MAR</h3><span class="role-badge clinical">Ward Care · M09</span></div>
+          <p class="muted">Coordinates inpatient ward care, vitals flowsheets, shift handovers, and medication administration.</p>
+          <strong>Responsibilities:</strong>
+          <ul>
+            <li>Monitor ward census, create nursing assessments, care plans, and assign shift tasks.</li>
+            <li>Record vitals flowsheets, SBAR shift handovers, and administer medications in MAR with mandatory <code>IdentityConfirmed</code> verification.</li>
+          </ul>
+          <div class="howto"><strong>How to Use:</strong> Open <em>Nursing &amp; MAR workspace</em>, select an admitted patient, confirm patient identity before recording MAR doses or exceptions, and log SBAR handover at shift change.</div>
+          <div class="boundary"><strong>Boundary:</strong> Medication Administration (MAR) is strictly separated from Pharmacy dispensing and stock inventory.</div>
+        </article>
+
+        <article class="role-card" data-search="pharmacy pharmacist handoff fefo dispense batch recall substitution intervention m14">
+          <div class="role-head"><h3>9. Pharmacy &amp; Dispensing</h3><span class="role-badge">Medication Supply · M14</span></div>
+          <p class="muted">Acknowledges signed e-prescriptions, allocates FEFO inventory batches, dispenses medications, and manages recalls.</p>
+          <strong>Responsibilities:</strong>
+          <ul>
+            <li>Acknowledge or reject (with reason) pending signed e-prescription hand-offs.</li>
+            <li>Manage inventory lots/expiry, allocate stock via <strong>FEFO (First-Expired, First-Out)</strong>, perform full/partial dispenses, log interventions/substitutions, handle returns/wastage, and execute batch recalls.</li>
+          </ul>
+          <div class="howto"><strong>How to Use:</strong> Open <em>Pharmacy</em> → acknowledge incoming prescription hand-offs → select FEFO lot → record dispense quantity and patient counselling/interventions.</div>
+          <div class="boundary"><strong>Boundary:</strong> Cannot alter signed clinical prescriptions or record Nursing MAR administrations.</div>
+        </article>
+
+        <article class="role-card" data-search="diagnostics lis radiology pacs dicom blood bank crossmatch ot who checklist icu emergency specialty m07 m10 m11 m12 m13 m15 m16">
+          <div class="role-head"><h3>10. Diagnostics &amp; Acute Care Teams</h3><span class="role-badge clinical">Clinical Support · M07 / M10–M13 / M15–M16</span></div>
+          <p class="muted">Executes lab testing, imaging, blood transfusion, emergency triage, surgical safety, ICU monitoring, and specialty sessions.</p>
+          <strong>Responsibilities:</strong>
+          <ul>
+            <li><strong>LIS (M12) &amp; RIS/PACS (M13):</strong> Track lab specimens, attach DICOM Study UIDs, and verify immutable diagnostic reports.</li>
+            <li><strong>Blood Bank (M15):</strong> Manage blood units, enforce mandatory <strong>Crossmatch-before-issue</strong> (<code>409</code> if missing), and log reactions.</li>
+            <li><strong>ED (M07), OT (M10), ICU (M11), Specialty (M16):</strong> Record triage acuity, enforce <strong>WHO Surgical Safety Checklist</strong> gate before OT start (<code>409</code>), ICU APACHE/SOFA flowsheets, and Dialysis/Oncology/Cardio/Physio sessions.</li>
+          </ul>
+          <div class="howto"><strong>How to Use:</strong> Open <em>Diagnostics &amp; Acute Care</em> workspace and select the relevant tab (ED, OT, ICU, LIS, RIS, Blood Bank, or Specialty).</div>
+          <div class="boundary"><strong>Boundary:</strong> Verified diagnostic reports are immutable; Blood Issue and OT Start hard-block on missing safety gates.</div>
+        </article>
+
+        <article class="role-card" data-search="finance insurance tpa pmjay accounting gl procurement po grn stock valuation m18 m19 m20">
+          <div class="role-head"><h3>11. Finance, Insurance &amp; Procurement</h3><span class="role-badge">RCM &amp; Supply Chain · M18 / M19 / M20</span></div>
+          <p class="muted">Manages payer claims, balanced double-entry accounting, and end-to-end hospital procurement.</p>
+          <strong>Responsibilities:</strong>
+          <ul>
+            <li><strong>Insurance / TPA (M18):</strong> Submit pre-authorizations, claims, and adjudications (<code>Approved &lt;= Claimed</code>).</li>
+            <li><strong>Accounting &amp; GL (M19):</strong> Post balanced double-entry journal entries (<code>Debit == Credit &gt; 0</code>).</li>
+            <li><strong>Procurement (M20):</strong> Manage vendors, requisitions, quotations/comparisons, maker-checker Purchase Orders, GRN inspections, store stock ledger, transfers, adjustments, and valuation.</li>
+          </ul>
+          <div class="howto"><strong>How to Use:</strong> Use <em>Procurement</em> tabs for Requisitions → Quotations → PO Approval → GRN; use <em>Wave 3 Operations</em> for Insurance Claims and Balanced GL Journals.</div>
+          <div class="boundary"><strong>Boundary:</strong> Negative stock is prevented server-side; maker-checker prevents self-approval on POs and billing refunds.</div>
+        </article>
+
+        <article class="role-card" data-search="gated held hr payroll m22 patient portal mobile m23 otp m24 telemedicine m25 interop abdm fhir m30 ai m38 iot m39">
+          <div class="role-head"><h3>12. Ecosystem, Gated &amp; Held Capabilities</h3><span class="role-badge restricted">M22–M25 / M30 / M38 / M39</span></div>
+          <p class="muted">Interoperability and telemedicine are technically active under consent; restricted modules stay safely gated until external sign-off.</p>
+          <strong>Active Technical Capabilities:</strong>
+          <ul>
+            <li><strong>Telemedicine (M25) &amp; CRM (M24 log):</strong> Virtual sessions and communication logs require verified patient consent (<code>409 BlockedNoConsent</code> otherwise).</li>
+            <li><strong>Interoperability (M30):</strong> ABDM / FHIR R4 / HL7 v2 / DICOM message queue.</li>
+          </ul>
+          <div class="boundary"><strong>Gated / Held Until External Approval:</strong> <strong>M22</strong> (HR Roster), <strong>M23</strong> (Patient Portal &amp; <code>HeapCare.Mobile</code> SDK), <strong>M38</strong> (AI Suggestions — human-review only), and <strong>M39</strong> (IoT Readings) return <code>409 Conflict</code> until <code>TenantEntitlement.ActivationGateStatus == "Approved"</code>. <strong>M24 <code>HeapCare.OtpService</code></strong> enforces <code>SecurityHoldActive</code> until SMTP revocation confirmation.</div>
+        </article>
+      </div>
+    </section>
+
+    <!-- 5. Complete 40-Module Directory -->
+    <section id="modules" class="block">
+      <h2>5. Complete 40-Module Directory (M01–M40)</h2>
+      <table>
+        <thead>
+          <tr><th>ID</th><th>Module</th><th>Primary Users</th><th>Key Capabilities</th><th>Status</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>M01</td><td>Platform Admin &amp; Multi-Tenant</td><td>PlatformOperator, TenantAdmin</td><td>Tenant lifecycle, CareFacility &amp; FacilitySite hierarchy, entitlements</td><td><span class="status-tag st-ok">Verified · Gates Open</span></td></tr>
+          <tr><td>M02</td><td>User, Identity &amp; Access Mgmt</td><td>TenantAdmin, HospitalAdmin, All</td><td>Keycloak OIDC/PKCE, scoped roles, invitations, self-service password change</td><td><span class="status-tag st-ok">Verified · Gates Open</span></td></tr>
+          <tr><td>M03</td><td>Patient Registration &amp; MPI</td><td>PatientRegistrar</td><td>Patient registration, MRN policies, two-person MPI merge review</td><td><span class="status-tag st-ok">Verified · Gates Open</span></td></tr>
+          <tr><td>M04</td><td>Appointments &amp; Scheduling</td><td>PatientRegistrar, ClinicalUser</td><td>Provider availability, booking, cancellation, waitlists</td><td><span class="status-tag st-ok">Verified · Gates Open</span></td></tr>
+          <tr><td>M05</td><td>Outpatient Department (OPD)</td><td>ClinicalUser, PatientRegistrar</td><td>Queue tokens, identity-confirmed notes, signed immutability, e-Rx</td><td><span class="status-tag st-ok">Verified · Gates Open</span></td></tr>
+          <tr><td>M06</td><td>Inpatient Department (IPD)</td><td>ClinicalUser, IPD Coordinator</td><td>Admission requests, 6-state bed board, transfers, discharge</td><td><span class="status-tag st-ok">Verified · Gates Open</span></td></tr>
+          <tr><td>M07</td><td>Emergency &amp; Trauma</td><td>ED Clinician</td><td>Triage acuity, bay assignment, ED disposition</td><td><span class="status-tag st-ok">Verified · Gates Open</span></td></tr>
+          <tr><td>M08</td><td>EHR / Patient Chart</td><td>Verified ClinicalUser</td><td>Allergies, problems, med history, ADR-022 ICD-10 / SNOMED-CT diagnoses</td><td><span class="status-tag st-ok">Verified · Gates Open</span></td></tr>
+          <tr><td>M09</td><td>Nursing &amp; MAR</td><td>Nurse</td><td>Ward census, care plans, flowsheets, SBAR, IdentityConfirmed MAR</td><td><span class="status-tag st-ok">Verified · Gates Open</span></td></tr>
+          <tr><td>M10</td><td>Operation Theatre (OT)</td><td>Surgical Team</td><td>OT bookings, mandatory WHO checklist gate (409), intra-op log</td><td><span class="status-tag st-ok">Verified · Gates Open</span></td></tr>
+          <tr><td>M11</td><td>ICU / CCU / HDU</td><td>Critical Care Team</td><td>ICU stays, ventilator logs, APACHE/SOFA flowsheets</td><td><span class="status-tag st-ok">Verified · Gates Open</span></td></tr>
+          <tr><td>M12</td><td>Laboratory (LIS)</td><td>Lab Technician / Pathologist</td><td>Lab orders, specimen tracking, immutable verified reports</td><td><span class="status-tag st-ok">Verified · Gates Open</span></td></tr>
+          <tr><td>M13</td><td>Radiology (RIS / PACS)</td><td>Radiology Team</td><td>Imaging orders, DICOM Study UID, verified reports</td><td><span class="status-tag st-ok">Verified · Gates Open</span></td></tr>
+          <tr><td>M14</td><td>Pharmacy Management</td><td>Pharmacist</td><td>Hand-off ack, FEFO lot allocation, dispensing, returns, recalls</td><td><span class="status-tag st-ok">Verified · Gates Open</span></td></tr>
+          <tr><td>M15</td><td>Blood Bank &amp; Transfusion</td><td>Blood Bank Officer</td><td>Unit inventory, crossmatch gate (409), issue, reaction tracking</td><td><span class="status-tag st-ok">Verified · Gates Open</span></td></tr>
+          <tr><td>M16</td><td>Specialty &amp; Allied Care</td><td>Specialty Clinicians</td><td>Dialysis, Oncology, Cardiology, Physiotherapy sessions</td><td><span class="status-tag st-ok">Verified · Gates Open</span></td></tr>
+          <tr><td>M17</td><td>Billing &amp; Revenue Cycle</td><td>PatientRegistrar / Cashier</td><td>OPD/IPD charges, deposits, payments, maker-checker refunds, receipts</td><td><span class="status-tag st-ok">Verified · Gates Open</span></td></tr>
+          <tr><td>M18</td><td>Insurance, TPA &amp; Schemes</td><td>Billing / TPA Desk</td><td>Pre-auth, claims, adjudication (Approved &lt;= Claimed)</td><td><span class="status-tag st-ok">Verified · Gates Open</span></td></tr>
+          <tr><td>M19</td><td>Accounting &amp; Financial Mgmt</td><td>Finance Officer</td><td>Balanced double-entry GL journals (Debit == Credit &gt; 0)</td><td><span class="status-tag st-ok">Verified · Gates Open</span></td></tr>
+          <tr><td>M20</td><td>Procurement &amp; Inventory</td><td>Vendor Manager / Store</td><td>Vendors, requisitions, quotations, maker-checker POs, GRN, stock ledger</td><td><span class="status-tag st-ok">Verified · Gates Open</span></td></tr>
+          <tr><td>M21</td><td>Facilities &amp; Asset Mgmt</td><td>Asset Manager / BioMed</td><td>Asset inventory, service history, due worklist, PM work orders, calibration</td><td><span class="status-tag st-ok">Verified · Gates Open</span></td></tr>
+          <tr><td>M22</td><td>HR &amp; Payroll</td><td>HR Admin (Gated)</td><td>Workforce roster foundation (server-locked 409 until approved)</td><td><span class="status-tag st-gate">Activation Gated (409)</span></td></tr>
+          <tr><td>M23</td><td>Patient Portal &amp; Mobile</td><td>Patient (Gated)</td><td>Portal link contracts + <code>HeapCare.Mobile</code> SDK (409 until approved)</td><td><span class="status-tag st-gate">Activation Gated (409)</span></td></tr>
+          <tr><td>M24</td><td>Patient Comm &amp; CRM</td><td>Staff / OTP Service</td><td>Consent-checked CRM log; <code>HeapCare.OtpService</code> CSPRNG/HMAC core</td><td><span class="status-tag st-hold">OTP Security Hold</span></td></tr>
+          <tr><td>M25</td><td>Telemedicine &amp; Virtual Care</td><td>Clinician</td><td>Consent-gated virtual consultation sessions</td><td><span class="status-tag st-ok">Verified · Gates Open</span></td></tr>
+          <tr><td>M26</td><td>Quality &amp; NABH Readiness</td><td>Quality Officer</td><td>NABH indicators, clinical/governance audit findings</td><td><span class="status-tag st-ok">Verified · Gates Open</span></td></tr>
+          <tr><td>M27</td><td>Patient Safety &amp; CSSD</td><td>Safety / CSSD Team</td><td>Incident reporting, HAI surveillance, CSSD sterilization events</td><td><span class="status-tag st-ok">Verified · Gates Open</span></td></tr>
+          <tr><td>M28</td><td>Legal, Consent &amp; MLC</td><td>Legal / Medical Records</td><td>MLC records &amp; legal hold metadata</td><td><span class="status-tag st-ok">Verified · Gates Open</span></td></tr>
+          <tr><td>M29</td><td>Analytics, Dashboards &amp; KPIs</td><td>HospitalAdmin</td><td>Live DB-aggregated hospital KPI summaries</td><td><span class="status-tag st-ok">Verified · Gates Open</span></td></tr>
+          <tr><td>M30</td><td>Healthcare Interoperability</td><td>Integration Admin</td><td>ABDM / FHIR R4 / HL7 v2 / DICOM exchange queue</td><td><span class="status-tag st-ok">Verified · Gates Open</span></td></tr>
+          <tr><td>M31</td><td>Security &amp; Access Mgmt</td><td>HospitalAdmin / Security</td><td>Time-bounded break-glass, non-self access review campaigns</td><td><span class="status-tag st-ok">Verified · Gates Open</span></td></tr>
+          <tr><td>M32</td><td>Privacy &amp; Data Governance</td><td>DPO / HospitalAdmin</td><td>DPDP consent notices &amp; Data Subject Requests (DSRs)</td><td><span class="status-tag st-ok">Verified · Gates Open</span></td></tr>
+          <tr><td>M33</td><td>Workflow &amp; Automation</td><td>TenantAdmin</td><td>Module SLA rules &amp; escalation configuration</td><td><span class="status-tag st-ok">Verified · Gates Open</span></td></tr>
+          <tr><td>M34</td><td>Document &amp; Template Mgmt</td><td>HospitalAdmin</td><td>Auto-versioned multi-locale document templates</td><td><span class="status-tag st-ok">Verified · Gates Open</span></td></tr>
+          <tr><td>M35</td><td>Subscription &amp; Commercial</td><td>PlatformOperator</td><td>Tenant commercial plans &amp; usage quotas</td><td><span class="status-tag st-ok">Verified · Gates Open</span></td></tr>
+          <tr><td>M36</td><td>System Admin &amp; Observability</td><td>SRE / PlatformOperator</td><td>OTel SLO metrics, PHI/secret redaction, Jaeger/Prometheus/Kibana</td><td><span class="status-tag st-ok">Verified · Gates Open</span></td></tr>
+          <tr><td>M37</td><td>Backup, DR &amp; Continuity</td><td>Database / SRE</td><td>AES-256-CBC+HMAC encrypted backups, PITR rehearsal, RPO/RTO runbook</td><td><span class="status-tag st-ok">Verified · Gates Open</span></td></tr>
+          <tr><td>M38</td><td>AI-Assisted Operations</td><td>Clinician (Gated)</td><td>Human-reviewed AI suggestion drafts (409 until Safety Gate approved)</td><td><span class="status-tag st-gate">Activation Gated (409)</span></td></tr>
+          <tr><td>M39</td><td>Smart Hospital &amp; IoT</td><td>BioMed (Gated)</td><td>Device telemetry ingestion (409 until Biomedical Gate approved)</td><td><span class="status-tag st-gate">Activation Gated (409)</span></td></tr>
+          <tr><td>M40</td><td>Multilingual, A11y &amp; UX</td><td>All Users</td><td><code>en-IN</code>/<code>hi-IN</code>/<code>mr-IN</code>, WCAG keyboard/screen-reader, manual checklist</td><td><span class="status-tag st-ok">Verified · Manual Eval Open</span></td></tr>
+        </tbody>
+      </table>
+    </section>
+  </main>
+
+  <script>
+    function filterGuide() {
+      const q = (document.getElementById("roleSearch").value || "").trim().toLowerCase();
+      document.querySelectorAll("#roleGrid .role-card").forEach(card => {
+        const hay = (card.getAttribute("data-search") + " " + card.innerText).toLowerCase();
+        card.style.display = !q || hay.includes(q) ? "" : "none";
+      });
+    }
+  </script>
+</body>
+</html>
