@@ -275,7 +275,7 @@ public sealed class EnquirySubmissionService
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {
-            _logger.LogError("Enquiry storage lookup failed for {Reference}: {ExceptionType}.", enquiry.ReferenceNumber, ex.GetType().Name);
+            _logger.LogError("Enquiry storage lookup failed for {Reference}: {Diagnostic}.", enquiry.ReferenceNumber, FormatSafeDbError(ex));
             return new EnquirySubmissionResult(false, null, "Enquiry storage is temporarily unreachable. Please try again shortly or email heapcare@gmail.com directly.");
         }
 
@@ -331,7 +331,7 @@ public sealed class EnquirySubmissionService
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {
-            _logger.LogError("Enquiry storage write failed for {Reference}: {ExceptionType}.", enquiry.ReferenceNumber, ex.GetType().Name);
+            _logger.LogError("Enquiry storage write failed for {Reference}: {Diagnostic}.", enquiry.ReferenceNumber, FormatSafeDbError(ex));
             return new EnquirySubmissionResult(false, null, "Enquiry storage is temporarily unreachable. Please try again shortly or email heapcare@gmail.com directly.");
         }
 
@@ -448,4 +448,17 @@ public sealed class EnquirySubmissionService
     }
 
     private static string? NullIfWhiteSpace(string? value) => string.IsNullOrWhiteSpace(value) ? null : value.Trim();
+
+    private static string FormatSafeDbError(Exception ex)
+    {
+        var sqlState = (ex as Npgsql.PostgresException)?.SqlState;
+        var inner = ex.InnerException;
+        var reason = inner is not null ? $"{ex.GetType().Name} -> {inner.GetType().Name}: {inner.Message}" : $"{ex.GetType().Name}: {ex.Message}";
+        // Defensive redaction: never log connection strings or passwords.
+        if (reason.Contains("password=", StringComparison.OrdinalIgnoreCase) || reason.Contains("://", StringComparison.Ordinal))
+        {
+            reason = $"{ex.GetType().Name} (details redacted)";
+        }
+        return sqlState is not null ? $"[{sqlState}] {reason}" : reason;
+    }
 }
