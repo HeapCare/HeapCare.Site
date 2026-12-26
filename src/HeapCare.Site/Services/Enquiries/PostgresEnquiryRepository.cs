@@ -51,9 +51,9 @@ public sealed class PostgresEnquiryRepository : IEnquiryRepository
 
     private static string ResolveConnectionString(string configured, IConfiguration configuration)
     {
-        if (!string.IsNullOrWhiteSpace(configured)) return configured.Trim();
+        if (!string.IsNullOrWhiteSpace(configured)) return ConvertPostgresUriToConnectionString(configured.Trim());
         var fromConn = configuration.GetConnectionString("Enquiries");
-        if (!string.IsNullOrWhiteSpace(fromConn)) return fromConn.Trim();
+        if (!string.IsNullOrWhiteSpace(fromConn)) return ConvertPostgresUriToConnectionString(fromConn.Trim());
         var dbUrl = Environment.GetEnvironmentVariable("DATABASE_URL");
         if (string.IsNullOrWhiteSpace(dbUrl)) return string.Empty;
         return ConvertPostgresUriToConnectionString(dbUrl.Trim());
@@ -66,33 +66,83 @@ public sealed class PostgresEnquiryRepository : IEnquiryRepository
         {
             return raw;
         }
-        var uri = new Uri(raw);
-        var userInfo = uri.UserInfo.Split(':', 2);
-        var sslMode = SslMode.Prefer;
-        if (!string.IsNullOrWhiteSpace(uri.Query))
+
+        try
         {
-            foreach (var part in uri.Query.TrimStart('?').Split('&', StringSplitOptions.RemoveEmptyEntries))
+            if (Uri.TryCreate(raw, UriKind.Absolute, out var uri) && !string.IsNullOrWhiteSpace(uri.Host))
             {
-                var kv = part.Split('=', 2);
-                if (kv.Length == 2 && string.Equals(kv[0], "sslmode", StringComparison.OrdinalIgnoreCase))
+                var userInfo = uri.UserInfo.Split(':', 2);
+                var sslMode = ParseSslMode(uri.Query);
+                var builder = new NpgsqlConnectionStringBuilder
                 {
-                    if (Enum.TryParse<SslMode>(kv[1], ignoreCase: true, out var parsedSsl))
-                        sslMode = parsedSsl;
-                }
+                    Host = uri.Host,
+                    Port = uri.Port > 0 ? uri.Port : 5432,
+                    Database = uri.AbsolutePath.TrimStart('/'),
+                    Username = userInfo.Length > 0 ? Uri.UnescapeDataString(userInfo[0]) : string.Empty,
+                    Password = userInfo.Length > 1 ? Uri.UnescapeDataString(userInfo[1]) : string.Empty,
+                    SslMode = sslMode,
+                    Timeout = 10,
+                    CommandTimeout = 15
+                };
+                return builder.ConnectionString;
+            }
+
+            // Fallback parser for URIs whose passwords contain unencoded reserved characters (e.g., '@', '#', ':').
+            var schemeEnd = raw.IndexOf("://", StringComparison.Ordinal);
+            var remainder = raw[(schemeEnd + 3)..];
+            var lastAt = remainder.LastIndexOf('@');
+            if (lastAt <= 0) return string.Empty;
+
+            var creds = remainder[..lastAt];
+            var hostPart = remainder[(lastAt + 1)..];
+            var credColon = creds.IndexOf(':');
+            var username = credColon >= 0 ? Uri.UnescapeDataString(creds[..credColon]) : Uri.UnescapeDataString(creds);
+            var password = credColon >= 0 ? Uri.UnescapeDataString(creds[(credColon + 1)..]) : string.Empty;
+
+            var qIdx = hostPart.IndexOf('?');
+            var query = qIdx >= 0 ? hostPart[qIdx..] : string.Empty;
+            var pathAndHost = qIdx >= 0 ? hostPart[..qIdx] : hostPart;
+            var slashIdx = pathAndHost.IndexOf('/');
+            var hostPort = slashIdx >= 0 ? pathAndHost[..slashIdx] : pathAndHost;
+            var database = slashIdx >= 0 ? pathAndHost[(slashIdx + 1)..] : string.Empty;
+            var portColon = hostPort.LastIndexOf(':');
+            var host = portColon >= 0 ? hostPort[..portColon] : hostPort;
+            var port = portColon >= 0 && int.TryParse(hostPort[(portColon + 1)..], out var p) && p > 0 ? p : 5432;
+
+            if (string.IsNullOrWhiteSpace(host)) return string.Empty;
+
+            return new NpgsqlConnectionStringBuilder
+            {
+                Host = host,
+                Port = port,
+                Database = database,
+                Username = username,
+                Password = password,
+                SslMode = ParseSslMode(query),
+                Timeout = 10,
+                CommandTimeout = 15
+            }.ConnectionString;
+        }
+        catch
+        {
+            // Never crash DI / page rendering on a malformed DATABASE_URL.
+            return string.Empty;
+        }
+    }
+
+    private static SslMode ParseSslMode(string? query)
+    {
+        if (string.IsNullOrWhiteSpace(query)) return SslMode.Prefer;
+        foreach (var part in query.TrimStart('?').Split('&', StringSplitOptions.RemoveEmptyEntries))
+        {
+            var kv = part.Split('=', 2);
+            if (kv.Length == 2 && string.Equals(kv[0], "sslmode", StringComparison.OrdinalIgnoreCase))
+            {
+                if (Enum.TryParse<SslMode>(kv[1], ignoreCase: true, out var parsedSsl))
+                    return parsedSsl;
             }
         }
-        var builder = new NpgsqlConnectionStringBuilder
-        {
-            Host = uri.Host,
-            Port = uri.Port > 0 ? uri.Port : 5432,
-            Database = uri.AbsolutePath.TrimStart('/'),
-            Username = userInfo.Length > 0 ? Uri.UnescapeDataString(userInfo[0]) : string.Empty,
-            Password = userInfo.Length > 1 ? Uri.UnescapeDataString(userInfo[1]) : string.Empty,
-            SslMode = sslMode,
-            Timeout = 10,
-            CommandTimeout = 15
-        };
-        return builder.ConnectionString;
+        return SslMode.Prefer;
     }
 
     private async Task EnsureSchemaAsync(CancellationToken ct)
