@@ -15,15 +15,33 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_DB: heapcare_site_test
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: ci_test_password
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd="pg_isready -U postgres -d heapcare_site_test"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=10
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: "8.0.x"
       - name: Restore
-        run: dotnet restore src/HeapCare.Site/HeapCare.Site.csproj
+        run: dotnet restore tests/HeapCare.Site.Tests/HeapCare.Site.Tests.csproj
       - name: Build
         run: dotnet build src/HeapCare.Site/HeapCare.Site.csproj --configuration Release --no-restore
+      - name: Run unit and PostgreSQL integration tests
+        env:
+          TEST_POSTGRES_CONNECTION_STRING: Host=127.0.0.1;Port=5432;Database=heapcare_site_test;Username=postgres;Password=ci_test_password
+        run: dotnet test tests/HeapCare.Site.Tests/HeapCare.Site.Tests.csproj --configuration Release --no-restore --verbosity normal
       - name: Build deployment container
         run: docker build --pull -t heapcare-site:ci .
       - name: Start public-site container
@@ -42,7 +60,7 @@ jobs:
             sleep 2
           done
           test "$healthy" = "1"
-          for route in / /features /clinical-workflow /hospital-journeys /demo /technology /about /contact; do
+          for route in / /features /clinical-workflow /hospital-journeys /demo /technology /about /contact /privacy; do
             status=$(curl --silent --show-error --output /tmp/heapcare-site.html --write-out '%{http_code}' "http://127.0.0.1:8080$route")
             test "$status" = "200"
             grep --ignore-case --quiet "HeapCare" /tmp/heapcare-site.html

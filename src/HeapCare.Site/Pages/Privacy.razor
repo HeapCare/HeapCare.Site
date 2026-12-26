@@ -1,0 +1,39 @@
+@page "/privacy"
+<PageTitle>Privacy Notice | HeapCare</PageTitle>
+<main class="page-shell">
+    <section class="page-hero">
+        <div class="container">
+            <span class="section-kicker">PRIVACY &amp; DATA HANDLING</span>
+            <h1>Website enquiry<br/><span>privacy notice.</span></h1>
+            <p>How HeapCare handles business contact details submitted through the Request Demo and Contact forms on this website.</p>
+        </div>
+    </section>
+
+    <section class="section">
+        <div class="container">
+            <div class="notice" style="margin-bottom:1.5rem;">
+                <b>Do not submit medical or patient data</b>
+                <p style="margin:.4rem 0 0;">These public forms are strictly for business enquiries about HeapCare. Please do <strong>not</strong> send patient records, diagnoses, health information, passwords, or other sensitive personal data.</p>
+            </div>
+
+            <h2>1. What we collect</h2>
+            <ul>
+                <li><strong>Request Demo form:</strong> full name, hospital/organization name, work email, and optional phone number, designation, areas of interest, and message.</li>
+                <li><strong>Contact form:</strong> full name, email address, subject, and message.</li>
+                <li><strong>Consent &amp; metadata:</strong> privacy consent confirmation, submission timestamp, enquiry reference number, and email delivery status.</li>
+            </ul>
+
+            <h2>2. Why we collect it &amp; consent</h2>
+            <p>Information is collected solely to respond to your enquiry or arrange a requested product walkthrough, based on your explicit consent checkbox on submission. HeapCare does not sell contact details or use them for unsolicited third-party marketing.</p>
+
+            <h2>3. Storage &amp; email processing</h2>
+            <p>Enquiries are stored in a PostgreSQL database before notification emails are dispatched over HTTPS using the Google Gmail API (<code>heapcare@gmail.com</code>). Outgoing email failures never delete your enquiry record. Cloudflare Turnstile may be enabled to protect forms against automated abuse.</p>
+
+            <h2>4. Retention guidance</h2>
+            <p>Enquiry records are retained only for as long as necessary to respond to your request, maintain an audit trail of business correspondence, and meet applicable legal obligations. Formal retention schedules remain subject to legal and Data Protection Officer review prior to full commercial launch (aligned with the Digital Personal Data Protection Act, 2023 and applicable rules).</p>
+
+            <h2>5. Access, correction, or deletion</h2>
+            <p>To request access to, correction of, or deletion of a website enquiry you submitted, email <a href="mailto:heapcare@gmail.com">heapcare@gmail.com</a> and include your enquiry reference number (for example, <code>HC-DEMO-...</code> or <code>HC-ENQ-...</code>).</p>
+        </div>
+    </section>
+</main>

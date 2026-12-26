@@ -1,6 +1,141 @@
 @page "/demo"
-<PageTitle>Product walkthrough | HeapCare</PageTitle>
+@using HeapCare.Site.Services.Enquiries
+@using HeapCare.Site.Services.Security
+@inject EnquirySubmissionService EnquiryService
+@inject EnquiryClientContext ClientContext
+@inject ITurnstileVerifier Turnstile
+
+<PageTitle>Request a Demo | HeapCare</PageTitle>
 <main class="page-shell">
-    <section class="page-hero"><div class="container"><span class="section-kicker">PRODUCT WALKTHROUGH</span><h1>See the platform<br/><span>as it develops.</span></h1><p>HeapCare is in active development. A standard self-service demo environment is not currently published. We can discuss the current implementation, planned modules and the workflows relevant to your hospital.</p></div></section>
-    <section class="section"><div class="container architecture-panel"><div><span class="section-kicker">DISCUSS YOUR REQUIREMENTS</span><h2>Start with the workflows that matter.</h2><p>Share the hospital workflows and integration needs you want to evaluate. We will distinguish implemented foundations from planned capabilities and avoid representing unfinished modules as available.</p><a class="btn btn-primary" href="/contact">Contact HeapCare →</a></div><div class="architecture-list"><div><span class="arch-number">01</span><div><b>Current platform foundation</b><small>Tenant, patient, OPD, appointments, queue and billing workflows.</small></div></div><div><span class="arch-number">02</span><div><b>Planned hospital modules</b><small>IPD, pharmacy, diagnostics, inventory and integrations are roadmap scope.</small></div></div><div><span class="arch-number">03</span><div><b>Technical architecture</b><small>Review the technology stack and engineering boundaries.</small></div></div></div></div></section>
+    <section class="page-hero">
+        <div class="container">
+            <span class="section-kicker">PRODUCT WALKTHROUGH</span>
+            <h1>See the platform<br/><span>as it develops.</span></h1>
+            <p>HeapCare is in active development. Submit your hospital workflow requirements below and our team will contact you to arrange a suitable demonstration. Submitting this form does not book or confirm a meeting.</p>
+        </div>
+    </section>
+
+    <section class="section">
+        <div class="container architecture-panel">
+            <div>
+                <span class="section-kicker">REQUEST DEMO</span>
+                <h2>Start with the workflows that matter.</h2>
+                <p>Share the hospital workflows and integration needs you want to evaluate. We distinguish implemented foundations from planned capabilities and never share public demo credentials automatically.</p>
+                <div class="architecture-list" style="margin-top:1.5rem;">
+                    <div><span class="arch-number">01</span><div><b>Current platform foundation</b><small>Tenant, patient, OPD, appointments, queue, billing, pharmacy, diagnostics and procurement workflows.</small></div></div>
+                    <div><span class="arch-number">02</span><div><b>Activation-gated modules</b><small>Optional HR, patient portal, OTP, AI and IoT modules require separate approval before activation.</small></div></div>
+                    <div><span class="arch-number">03</span><div><b>Technical architecture</b><small>Review the .NET, PostgreSQL, React, Keycloak and security boundaries.</small></div></div>
+                </div>
+            </div>
+
+            <div class="form-card" style="background:#fff;border:1px solid #dce3ee;border-radius:12px;padding:1.5rem;">
+                @if (!string.IsNullOrEmpty(_successReference))
+                {
+                    <div class="notice" role="status" style="background:#e7f6ec;border-color:#9dd6b1;color:#134e2a;padding:1rem;border-radius:8px;">
+                        <b>Demo request received</b>
+                        <p style="margin:.5rem 0 0;">We have received your request. Our team will contact you to arrange a suitable demonstration. No meeting has been booked or confirmed yet.</p>
+                        <p style="margin:.5rem 0 0;">Reference number: <strong>@_successReference</strong></p>
+                    </div>
+                }
+                else
+                {
+                    <EditForm Model="_model" OnValidSubmit="HandleSubmitAsync">
+                        <DataAnnotationsValidator />
+                        @if (!string.IsNullOrEmpty(_errorMessage))
+                        {
+                            <div class="notice" role="alert" style="background:#fdecec;border-color:#f5b5b5;color:#7f1d1d;padding:.75rem 1rem;border-radius:8px;margin-bottom:1rem;">@_errorMessage</div>
+                        }
+                        <div class="mb-3">
+                            <label class="form-label" for="demo-full-name">Full name *</label>
+                            <InputText id="demo-full-name" class="form-control" @bind-Value="_model.FullName" maxlength="120" />
+                            <ValidationMessage For="@(() => _model.FullName)" />
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label" for="demo-org">Hospital / Organization name *</label>
+                            <InputText id="demo-org" class="form-control" @bind-Value="_model.OrganizationName" maxlength="160" />
+                            <ValidationMessage For="@(() => _model.OrganizationName)" />
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label" for="demo-email">Work email *</label>
+                            <InputText id="demo-email" type="email" class="form-control" @bind-Value="_model.WorkEmail" maxlength="254" />
+                            <ValidationMessage For="@(() => _model.WorkEmail)" />
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label" for="demo-phone">Phone number (optional)</label>
+                            <InputText id="demo-phone" class="form-control" @bind-Value="_model.PhoneNumber" maxlength="32" />
+                            <ValidationMessage For="@(() => _model.PhoneNumber)" />
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label" for="demo-designation">Designation / Role (optional)</label>
+                            <InputText id="demo-designation" class="form-control" @bind-Value="_model.Designation" maxlength="120" />
+                            <ValidationMessage For="@(() => _model.Designation)" />
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label" for="demo-interests">Areas of interest (optional)</label>
+                            <InputText id="demo-interests" class="form-control" @bind-Value="_model.AreasOfInterest" maxlength="300" placeholder="e.g., OPD, Billing, Pharmacy, Diagnostics" />
+                            <ValidationMessage For="@(() => _model.AreasOfInterest)" />
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label" for="demo-message">Additional message (optional)</label>
+                            <InputTextArea id="demo-message" class="form-control" rows="4" @bind-Value="_model.Message" maxlength="2000" />
+                            <ValidationMessage For="@(() => _model.Message)" />
+                        </div>
+                        <TurnstileWidget @ref="_turnstileWidget"
+                                         Enabled="Turnstile.IsEnabled"
+                                         SiteKey="@Turnstile.SiteKey"
+                                         Action="demo"
+                                         TokenChanged="OnTurnstileTokenChanged" />
+                        <div class="mb-3 form-check">
+                            <InputCheckbox id="demo-consent" class="form-check-input" @bind-Value="_model.PrivacyConsentAccepted" />
+                            <label class="form-check-label" for="demo-consent">
+                                I consent to HeapCare storing and using these business contact details solely to respond to my demo request, as described in the <a href="/privacy">Privacy Notice</a>. *
+                            </label>
+                            <ValidationMessage For="@(() => _model.PrivacyConsentAccepted)" />
+                        </div>
+                        <p class="notice" style="font-size:.85rem;margin-bottom:1rem;"><b>Important:</b> Do not submit patient records, medical information, passwords, or other sensitive data through this form.</p>
+                        <button type="submit" class="btn btn-primary" disabled="@_submitting">
+                            @(_submitting ? "Submitting..." : "Request Demo")
+                        </button>
+                    </EditForm>
+                }
+            </div>
+        </div>
+    </section>
 </main>
+
+@code {
+    private readonly DemoEnquiryFormModel _model = new();
+    private TurnstileWidget? _turnstileWidget;
+    private bool _submitting;
+    private string? _errorMessage;
+    private string? _successReference;
+
+    private void OnTurnstileTokenChanged(string? token) => _model.TurnstileToken = token;
+
+    private async Task HandleSubmitAsync()
+    {
+        if (_submitting) return;
+        _submitting = true;
+        _errorMessage = null;
+        try
+        {
+            var result = await EnquiryService.SubmitDemoAsync(_model, ClientContext.RemoteIp);
+            if (result.Succeeded)
+            {
+                _successReference = result.ReferenceNumber;
+            }
+            else
+            {
+                _errorMessage = result.ErrorMessage ?? "We could not submit your request. Please try again.";
+            }
+        }
+        finally
+        {
+            if (_turnstileWidget is not null)
+            {
+                await _turnstileWidget.ResetAsync();
+            }
+            _submitting = false;
+        }
+    }
+}
