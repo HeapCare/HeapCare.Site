@@ -35,3 +35,11 @@
 /* Homepage journey links */
 .journey-preview-actions{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
 @media(max-width:700px){.journey-preview-actions{align-items:flex-start;flex-direction:column}}
+
+/* High-contrast primary buttons on light backgrounds (forms, cards, CTAs) */
+.section .btn-primary,.form-card .btn-primary,.closing-inline .btn-primary{background:var(--navy);color:#fff;border-color:var(--navy);cursor:pointer}
+.section .btn-primary:hover,.form-card .btn-primary:hover,.closing-inline .btn-primary:hover{background:#14506b;border-color:#14506b;color:#fff}
+.section .btn-primary:focus-visible,.form-card .btn-primary:focus-visible,.closing-inline .btn-primary:focus-visible{outline:3px solid rgba(20,80,107,.35);outline-offset:2px}
+.section .btn-primary:disabled,.form-card .btn-primary:disabled,.closing-inline .btn-primary:disabled{opacity:.65;cursor:not-allowed;transform:none;box-shadow:none}
+.hero .btn-primary,.page-hero .btn-primary,.section-dark .btn-primary,.training-intro-card .btn-primary{background:#fff;color:var(--navy);border-color:#fff}
+.hero .btn-primary:hover,.page-hero .btn-primary:hover,.section-dark .btn-primary:hover,.training-intro-card .btn-primary:hover{background:#e2f4f1;border-color:#e2f4f1;color:var(--navy)}
