@@ -1,0 +1,84 @@
+@page "/training"
+<PageTitle>Training Videos | HeapCare</PageTitle>
+<main class="page-shell">
+    <section class="page-hero">
+        <div class="container">
+            <span class="section-kicker">TRAINING VIDEOS</span>
+            <h1>Step-by-step walkthroughs<br/><span>for every hospital role.</span></h1>
+            <p>Watch practical HeapCare product walkthroughs directly on this page or subscribe on our official YouTube channel.</p>
+            <div style="margin-top:1.25rem;display:flex;gap:.75rem;flex-wrap:wrap;">
+                <a class="btn btn-primary" href="@ChannelUrl" target="_blank" rel="noopener noreferrer">Open HeapCare YouTube Channel →</a>
+                <a class="btn btn-secondary" href="/guide">Read the User Guide</a>
+            </div>
+        </div>
+    </section>
+
+    <section class="section">
+        <div class="container">
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:1.25rem;">
+                @foreach (var video in _videos)
+                {
+                    <article style="background:#fff;border:1px solid #dce3ee;border-radius:12px;overflow:hidden;display:flex;flex-direction:column;">
+                        @if (!string.IsNullOrWhiteSpace(video.YouTubeVideoId))
+                        {
+                            <div style="position:relative;padding-top:56.25%;background:#0f172a;">
+                                <iframe src="@($"https://www.youtube-nocookie.com/embed/{video.YouTubeVideoId}")"
+                                        title="@video.Title"
+                                        style="position:absolute;inset:0;width:100%;height:100%;border:0;"
+                                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                                        allowfullscreen
+                                        loading="lazy"></iframe>
+                            </div>
+                        }
+                        else
+                        {
+                            <div style="aspect-ratio:16/9;background:linear-gradient(135deg,#10243a,#14506b);color:#e2e8f0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:1.25rem;text-align:center;">
+                                <span style="font-size:11px;letter-spacing:1.4px;text-transform:uppercase;color:#7ad9d8;font-weight:700;">@video.Role</span>
+                                <strong style="font-size:1.05rem;margin-top:.5rem;">Ready to publish on YouTube</strong>
+                                <small style="opacity:.85;margin-top:.35rem;">Embedded player activates automatically once the YouTube Video ID is added.</small>
+                            </div>
+                        }
+                        <div style="padding:1rem 1.15rem;flex:1;display:flex;flex-direction:column;">
+                            <div style="font-size:11px;font-weight:700;color:#0f5ea8;text-transform:uppercase;letter-spacing:.06em;">@video.Role · @video.Duration</div>
+                            <h2 style="font-size:1.05rem;margin:.35rem 0 .4rem;color:#10243a;">@video.Title</h2>
+                            <p style="font-size:.9rem;color:#526077;margin:0 0 .9rem;flex:1;">@video.Description</p>
+                            @if (!string.IsNullOrWhiteSpace(video.YouTubeVideoId))
+                            {
+                                <a class="text-link" href="@($"https://www.youtube.com/watch?v={video.YouTubeVideoId}")" target="_blank" rel="noopener noreferrer">Watch on YouTube →</a>
+                            }
+                            else
+                            {
+                                <a class="text-link" href="@ChannelUrl" target="_blank" rel="noopener noreferrer">Visit channel →</a>
+                            }
+                        </div>
+                    </article>
+                }
+            </div>
+        </div>
+    </section>
+</main>
+
+@code {
+    private const string ChannelUrl = "https://www.youtube.com/channel/UCdR3UOPd9ZUVHa0Ca1cprmA";
+
+    private sealed record TrainingVideoItem(
+        string Role,
+        string Title,
+        string Description,
+        string Duration,
+        string? YouTubeVideoId);
+
+    // Replace null with each uploaded 11-character YouTube Video ID to enable inline playback immediately.
+    private static readonly IReadOnlyList<TrainingVideoItem> _videos =
+    [
+        new("Hospital Administrator", "Hospital Setup, Facilities & Roles", "Sign in with Keycloak, review hospital structure, departments, team memberships, and least-privilege role permissions.", "1:10", null),
+        new("Receptionist", "Patient Registration & Walk-In Queue", "Register a patient, generate a unique MRN, search records, and add patients to the OPD queue.", "0:43", null),
+        new("Doctor / Clinician", "Clinical Encounter, Diagnosis & Prescription", "Open assigned patients, verify identity, document notes, ICD-10 diagnoses, and sign immutable clinical records.", "0:46", null),
+        new("Billing Executive", "Invoicing, Split Payments & Receipts", "Issue professional invoices, record cash/UPI payments, print receipts, and reconcile balances.", "0:44", null),
+        new("Pharmacist", "Pharmacy Hand-Off & FEFO Dispensing", "Acknowledge prescriptions, inspect inventory lots, and dispense earliest-expiring stock safely.", "0:30", null),
+        new("Procurement Officer", "Vendors, Requisitions, POs & GRN", "Manage suppliers, requisitions, maker-checker approvals, purchase orders, and goods receipt.", "0:30", null),
+        new("Ward Nurse", "Nursing Care Plans, Vitals & MAR", "Review ward census, document assessments, care plans, vitals flowsheets, shift handovers, and bedside-verified MAR.", "0:30", null),
+        new("Diagnostics / Lab", "LIS/RIS Orders & State Machine", "Review lab orders, specimen collection barcodes, and strict Ordered → Collected → Verified controls.", "0:29", null),
+        new("Privacy & Governance", "Consents, DSRs & Tenant Isolation", "Review hospital-scoped privacy consents, access reviews, and data subject requests.", "0:30", null)
+    ];
+}

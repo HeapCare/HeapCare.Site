@@ -60,7 +60,7 @@ jobs:
             sleep 2
           done
           test "$healthy" = "1"
-          for route in / /features /clinical-workflow /hospital-journeys /demo /technology /about /contact /privacy; do
+          for route in / /features /clinical-workflow /hospital-journeys /demo /technology /about /contact /privacy /training; do
             status=$(curl --silent --show-error --output /tmp/heapcare-site.html --write-out '%{http_code}' "http://127.0.0.1:8080$route")
             test "$status" = "200"
             grep --ignore-case --quiet "HeapCare" /tmp/heapcare-site.html
