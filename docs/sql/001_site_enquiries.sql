@@ -34,11 +34,13 @@ CREATE TABLE IF NOT EXISTS site_email_outbox (
     sent_at_utc timestamptz NULL,
     lease_until_utc timestamptz NULL,
     claimed_by varchar(64) NULL,
+    claim_token uuid NULL,
     UNIQUE (enquiry_id, message_kind)
 );
 
 ALTER TABLE site_email_outbox ADD COLUMN IF NOT EXISTS lease_until_utc timestamptz NULL;
 ALTER TABLE site_email_outbox ADD COLUMN IF NOT EXISTS claimed_by varchar(64) NULL;
+ALTER TABLE site_email_outbox ADD COLUMN IF NOT EXISTS claim_token uuid NULL;
 
 CREATE INDEX IF NOT EXISTS ix_site_email_outbox_pending
     ON site_email_outbox (status, next_attempt_utc, lease_until_utc);

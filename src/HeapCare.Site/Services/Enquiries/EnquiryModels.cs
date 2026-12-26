@@ -113,7 +113,8 @@ public sealed record EmailOutboxEntry(
     string? ExternalMessageId,
     DateTimeOffset? SentAtUtc,
     DateTimeOffset? LeaseUntilUtc = null,
-    string? ClaimedBy = null);
+    string? ClaimedBy = null,
+    Guid? ClaimToken = null);
 
 public sealed record EnquirySubmissionResult(
     bool Succeeded,

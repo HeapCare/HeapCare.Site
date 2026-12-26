@@ -61,12 +61,20 @@
 
 ---
 
-## 4. Build & Automated Test Results
+## 4. Final Hardening Summary (PR #22)
 
-- **Command (with live PostgreSQL `heapcare_site_test` database):** `dotnet test tests/HeapCare.Site.Tests/HeapCare.Site.Tests.csproj -c Release --no-restore`
-- **Build:** `HeapCare.Site` & `HeapCare.Site.Tests` succeeded (`net8.0`, 0 warnings, 0 errors)
-- **Test Result:** **`Passed! - Failed: 0, Passed: 17, Skipped: 0, Total: 17` (478 ms)**
-- **Covered scenarios:** valid demo & contact submissions, invalid/header-injected emails, missing mandatory fields & consent, HTML encoding & `Reply-To` header integrity, OAuth token refresh + base64url MIME send, OAuth `401` failure without losing enquiry, delivery failure + successful retry, duplicate-submission idempotency, **same-email/same-subject/different-message acceptance**, **bounded rotating-email throttle**, Turnstile rejection, and **real PostgreSQL `FOR UPDATE SKIP LOCKED` concurrent claim + expired lease recovery + full Demo submission**.
+1. **Unique Outbox Claim Tokens (Fencing):** Added `claim_token uuid NULL` to `site_email_outbox`; `ClaimOutboxBatchAsync` assigns `gen_random_uuid()` per claimed row. `MarkOutboxSentAsync` and `MarkOutboxFailedAsync` return `bool` and require `WHERE id = @id AND claim_token = @claimToken AND status = Processing`, preventing stale workers from overwriting reclaimed messages.
+2. **Atomic Retry Accounting:** `attempt_count = attempt_count + 1` happens atomically **on claim** inside `ClaimOutboxBatchAsync`. `MarkOutboxFailedAsync` never increments `attempt_count` again — zero double-counting, and repeated worker crashes are strictly capped at `MaxAttempts = 5`.
+3. **Render Forwarded Headers:** `ForwardedHeadersOptions` (`XForwardedFor | XForwardedProto`, `ForwardLimit = 1`) trusts only loopback by default plus explicitly configured `ReverseProxy:KnownProxies` / `ReverseProxy:KnownNetworks` — never clears trusted proxy lists blindly.
+4. **Rate-Limiting Coverage:** Interactive Blazor Server submissions over SignalR are throttled directly in `EnquirySubmissionService` via the bounded `SlidingWindowSubmissionThrottle` (`maxRequests = 5 / 10m / IP`, `maxGlobalRequests = 60 / 10m`, `maxTrackedKeys = 5000`). HTTP page requests to `/demo` and `/contact` are also limited via ASP.NET Core `GlobalLimiter` (`/health` unthrottled). *Single-instance:* in-memory bounded throttle protects Render Free. *Multi-instance:* move throttle state to Redis or a shared PostgreSQL table before scaling horizontally.
+5. **Hardened Turnstile Verification:** `CloudflareTurnstileVerifier` validates `success == true`, optional `Turnstile:ExpectedHostname`, and per-form `action` (`"demo"` / `"contact"`). Expired, invalid, or replayed tokens fail closed and are never logged.
+
+## 5. Build, Test & Container Smoke-Test Results
+
+- **Release Build:** `dotnet build src/HeapCare.Site/HeapCare.Site.csproj -c Release --no-restore` → **`0 Warning(s), 0 Error(s)`**
+- **Unit + Real PostgreSQL Integration Tests:** `dotnet test tests/HeapCare.Site.Tests/HeapCare.Site.Tests.csproj -c Release --no-restore` (with throwaway `heapcare_site_test` DB) → **`Passed! - Failed: 0, Passed: 18, Skipped: 0, Total: 18` (`301 ms`)**
+- **Docker Build & Container Smoke Test:** `docker build -t heapcare-site:pr22-check .` succeeded (`sha256:416b2037a15efdc1cc6bd7a524c7e98cf02c7244c8ebef2a56d301435d74d4c1`). Verified `HEALTH_OK` (`/health`), `/` (`200`), `/demo` (`200`), `/contact` (`200`), `/privacy` (`200`), `/features` (`200`), `/about` (`200`).
+- **Covered scenarios:** stale claim completion/failure rejection, expired lease recovery with new unique `claim_token`, repeated worker crashes hitting `MaxAttempts = 5` without double-counting, concurrent `FOR UPDATE SKIP LOCKED` dispatch, full Demo submission, same-email/same-subject/different-message acceptance, duplicate-submission idempotency, bounded rotating-email throttle, Turnstile `success`/`hostname`/`action` verification, OAuth token refresh & `401` handling, HTML & header injection neutralization.
 
 ---
 

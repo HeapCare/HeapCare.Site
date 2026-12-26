@@ -370,19 +370,30 @@ public sealed class GmailApiAndEnquiryTests
     }
 
     [Fact]
-    public async Task TurnstileVerifier_ValidatesServerResponse()
+    public async Task TurnstileVerifier_ValidatesSuccessHostnameAndAction()
     {
-        var handler = new StubHttpMessageHandler((_, _) => Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK)
+        var handler = new StubHttpMessageHandler((req, _) =>
         {
-            Content = new StringContent("{\"success\":false}", Encoding.UTF8, "application/json")
-        }));
+            var payload = "{\"success\":true,\"hostname\":\"heapcare.example\",\"action\":\"demo\"}";
+            return Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK)
+            {
+                Content = new StringContent(payload, Encoding.UTF8, "application/json")
+            });
+        });
         var verifier = new CloudflareTurnstileVerifier(
             new HttpClient(handler),
-            Options.Create(new TurnstileOptions { Enabled = true, SiteKey = "site", SecretKey = "secret" }),
+            Options.Create(new TurnstileOptions { Enabled = true, SiteKey = "site", SecretKey = "secret", ExpectedHostname = "heapcare.example" }),
             NullLogger<CloudflareTurnstileVerifier>.Instance);
 
-        Assert.False(await verifier.VerifyAsync("tok", "203.0.113.1"));
-        Assert.False(await verifier.VerifyAsync("", "203.0.113.1"));
+        Assert.True(await verifier.VerifyAsync("tok", "203.0.113.1", expectedAction: "demo"));
+        Assert.False(await verifier.VerifyAsync("tok", "203.0.113.1", expectedAction: "contact"));
+        Assert.False(await verifier.VerifyAsync("", "203.0.113.1", expectedAction: "demo"));
+
+        var wrongHostVerifier = new CloudflareTurnstileVerifier(
+            new HttpClient(handler),
+            Options.Create(new TurnstileOptions { Enabled = true, SiteKey = "site", SecretKey = "secret", ExpectedHostname = "other.example" }),
+            NullLogger<CloudflareTurnstileVerifier>.Instance);
+        Assert.False(await wrongHostVerifier.VerifyAsync("tok", "203.0.113.1", expectedAction: "demo"));
     }
 
     private static byte[] DecodeBase64Url(string input)
@@ -400,7 +411,7 @@ public sealed class GmailApiAndEnquiryTests
     {
         public bool IsEnabled => false;
         public string SiteKey => string.Empty;
-        public Task<bool> VerifyAsync(string? token, string? remoteIp, CancellationToken cancellationToken = default) => Task.FromResult(result);
+        public Task<bool> VerifyAsync(string? token, string? remoteIp, string? expectedAction = null, CancellationToken cancellationToken = default) => Task.FromResult(result);
     }
 
     private sealed class StubHttpMessageHandler(Func<HttpRequestMessage, CancellationToken, Task<HttpResponseMessage>> handler) : HttpMessageHandler
@@ -466,24 +477,33 @@ public sealed class GmailApiAndEnquiryTests
             var leaseUntil = nowUtc.Add(leaseDuration);
             foreach (var row in claimed)
             {
-                row.Entry = row.Entry with { Status = EmailDeliveryStatus.Processing, LeaseUntilUtc = leaseUntil, ClaimedBy = workerId };
+                row.Entry = row.Entry with
+                {
+                    Status = EmailDeliveryStatus.Processing,
+                    AttemptCount = row.Entry.AttemptCount + 1,
+                    LeaseUntilUtc = leaseUntil,
+                    ClaimedBy = workerId,
+                    ClaimToken = Guid.NewGuid()
+                };
             }
 
             return Task.FromResult<IReadOnlyList<EmailOutboxEntry>>(claimed.Select(r => r.Entry).ToList());
         }
 
-        public Task MarkOutboxSentAsync(Guid outboxId, string? externalMessageId, DateTimeOffset sentAtUtc, CancellationToken cancellationToken = default)
+        public Task<bool> MarkOutboxSentAsync(Guid outboxId, Guid claimToken, string? externalMessageId, DateTimeOffset sentAtUtc, CancellationToken cancellationToken = default)
         {
-            var row = Outbox.Single(o => o.Entry.Id == outboxId);
-            row.Entry = row.Entry with { Status = EmailDeliveryStatus.Sent, ExternalMessageId = externalMessageId, SentAtUtc = sentAtUtc, LastError = null };
-            return Task.CompletedTask;
+            var row = Outbox.SingleOrDefault(o => o.Entry.Id == outboxId && o.Entry.ClaimToken == claimToken && o.Status == EmailDeliveryStatus.Processing);
+            if (row is null) return Task.FromResult(false);
+            row.Entry = row.Entry with { Status = EmailDeliveryStatus.Sent, ExternalMessageId = externalMessageId, SentAtUtc = sentAtUtc, LastError = null, LeaseUntilUtc = null, ClaimedBy = null, ClaimToken = null };
+            return Task.FromResult(true);
         }
 
-        public Task MarkOutboxFailedAsync(Guid outboxId, string errorSummary, int attemptCount, DateTimeOffset nextAttemptUtc, CancellationToken cancellationToken = default)
+        public Task<bool> MarkOutboxFailedAsync(Guid outboxId, Guid claimToken, string errorSummary, DateTimeOffset nextAttemptUtc, CancellationToken cancellationToken = default)
         {
-            var row = Outbox.Single(o => o.Entry.Id == outboxId);
-            row.Entry = row.Entry with { Status = EmailDeliveryStatus.Failed, LastError = errorSummary, AttemptCount = attemptCount, NextAttemptUtc = nextAttemptUtc };
-            return Task.CompletedTask;
+            var row = Outbox.SingleOrDefault(o => o.Entry.Id == outboxId && o.Entry.ClaimToken == claimToken && o.Status == EmailDeliveryStatus.Processing);
+            if (row is null) return Task.FromResult(false);
+            row.Entry = row.Entry with { Status = EmailDeliveryStatus.Failed, LastError = errorSummary, NextAttemptUtc = nextAttemptUtc, LeaseUntilUtc = null, ClaimedBy = null, ClaimToken = null };
+            return Task.FromResult(true);
         }
     }
 }

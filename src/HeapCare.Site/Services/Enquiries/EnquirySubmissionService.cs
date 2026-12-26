@@ -164,7 +164,7 @@ public sealed class EnquirySubmissionService
         if (!_throttle.TryAcquire(throttleKey, now))
             return new EnquirySubmissionResult(false, null, "Too many requests. Please wait a few minutes before submitting again.", IsRateLimited: true);
 
-        if (!await _turnstile.VerifyAsync(model.TurnstileToken, remoteIp, cancellationToken))
+        if (!await _turnstile.VerifyAsync(model.TurnstileToken, remoteIp, expectedAction: "demo", cancellationToken))
             return new EnquirySubmissionResult(false, null, "Security verification failed. Please complete the check and try again.");
 
         var normalizedOrg = EmailMessageBuilder.SanitizeHeaderValue(model.OrganizationName, 160);
@@ -215,7 +215,7 @@ public sealed class EnquirySubmissionService
         if (!_throttle.TryAcquire(throttleKey, now))
             return new EnquirySubmissionResult(false, null, "Too many requests. Please wait a few minutes before submitting again.", IsRateLimited: true);
 
-        if (!await _turnstile.VerifyAsync(model.TurnstileToken, remoteIp, cancellationToken))
+        if (!await _turnstile.VerifyAsync(model.TurnstileToken, remoteIp, expectedAction: "contact", cancellationToken))
             return new EnquirySubmissionResult(false, null, "Security verification failed. Please complete the check and try again.");
 
         var normalizedSubject = EmailMessageBuilder.SanitizeHeaderValue(model.Subject, 160);
@@ -340,6 +340,13 @@ public sealed class EnquirySubmissionService
 
     private async Task<bool> DispatchSingleAsync(EmailOutboxEntry entry, CancellationToken cancellationToken)
     {
+        if (!entry.ClaimToken.HasValue)
+        {
+            _logger.LogWarning("Skipping outbox entry {OutboxId} for enquiry {Reference}: missing claim token.", entry.Id, entry.ReferenceNumber);
+            return false;
+        }
+
+        var claimToken = entry.ClaimToken.Value;
         var sendResult = await _emailSender.SendAsync(
             new EmailMessage(
                 ToAddress: entry.ToAddress,
@@ -353,18 +360,26 @@ public sealed class EnquirySubmissionService
         var now = DateTimeOffset.UtcNow;
         if (sendResult.Succeeded)
         {
-            await _repository.MarkOutboxSentAsync(entry.Id, sendResult.ExternalMessageId, now, cancellationToken);
-            return true;
+            var marked = await _repository.MarkOutboxSentAsync(entry.Id, claimToken, sendResult.ExternalMessageId, now, cancellationToken);
+            if (!marked)
+            {
+                _logger.LogWarning("Stale claim prevented marking outbox {OutboxId} sent for enquiry {Reference}.", entry.Id, entry.ReferenceNumber);
+            }
+            return marked;
         }
 
-        var nextAttempts = entry.AttemptCount + 1;
-        var backoffMinutes = Math.Min(60, (int)Math.Pow(2, nextAttempts));
-        await _repository.MarkOutboxFailedAsync(
+        // attempt_count was already incremented atomically on claim — do NOT increment again.
+        var backoffMinutes = Math.Min(60, (int)Math.Pow(2, Math.Max(1, entry.AttemptCount)));
+        var markedFail = await _repository.MarkOutboxFailedAsync(
             entry.Id,
+            claimToken,
             sendResult.ErrorSummary ?? sendResult.ErrorCode ?? "Email delivery failed.",
-            nextAttempts,
             now.AddMinutes(backoffMinutes),
             cancellationToken);
+        if (!markedFail)
+        {
+            _logger.LogWarning("Stale claim prevented marking outbox {OutboxId} failed for enquiry {Reference}.", entry.Id, entry.ReferenceNumber);
+        }
         return false;
     }
 

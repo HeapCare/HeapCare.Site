@@ -1,3 +1,4 @@
+using System.Net;
 using System.Threading.RateLimiting;
 using HeapCare.Site.Data;
 using HeapCare.Site.Services.Email;
@@ -20,11 +21,32 @@ builder.Services.Configure<GmailOptions>(builder.Configuration.GetSection(GmailO
 builder.Services.Configure<EnquiryStorageOptions>(builder.Configuration.GetSection(EnquiryStorageOptions.SectionName));
 builder.Services.Configure<TurnstileOptions>(builder.Configuration.GetSection(TurnstileOptions.SectionName));
 
-// Trust single reverse-proxy hop (e.g., Render) for accurate client IP without trusting arbitrary spoofed chains
+// Trust only configured reverse-proxy hops (loopback by default). Never blindly clear KnownProxies/KnownNetworks.
 builder.Services.Configure<ForwardedHeadersOptions>(options =>
 {
     options.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
     options.ForwardLimit = 1;
+
+    var trustedProxies = builder.Configuration.GetSection("ReverseProxy:KnownProxies").Get<string[]>();
+    if (trustedProxies is { Length: > 0 })
+    {
+        foreach (var rawIp in trustedProxies)
+        {
+            if (IPAddress.TryParse(rawIp, out var ip))
+                options.KnownProxies.Add(ip);
+        }
+    }
+
+    var trustedNetworks = builder.Configuration.GetSection("ReverseProxy:KnownNetworks").Get<string[]>();
+    if (trustedNetworks is { Length: > 0 })
+    {
+        foreach (var cidr in trustedNetworks)
+        {
+            var parts = cidr.Split('/', 2);
+            if (parts.Length == 2 && IPAddress.TryParse(parts[0], out var prefix) && int.TryParse(parts[1], out var prefixLen))
+                options.KnownNetworks.Add(new Microsoft.AspNetCore.HttpOverrides.IPNetwork(prefix, prefixLen));
+        }
+    }
 });
 
 // Gmail API HTTPS email sender (no SMTP, no MailKit)

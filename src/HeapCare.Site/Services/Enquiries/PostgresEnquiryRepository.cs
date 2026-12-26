@@ -23,12 +23,14 @@ public interface IEnquiryRepository
         string workerId,
         DateTimeOffset nowUtc,
         CancellationToken cancellationToken = default);
-    Task MarkOutboxSentAsync(Guid outboxId, string? externalMessageId, DateTimeOffset sentAtUtc, CancellationToken cancellationToken = default);
-    Task MarkOutboxFailedAsync(Guid outboxId, string errorSummary, int attemptCount, DateTimeOffset nextAttemptUtc, CancellationToken cancellationToken = default);
+    Task<bool> MarkOutboxSentAsync(Guid outboxId, Guid claimToken, string? externalMessageId, DateTimeOffset sentAtUtc, CancellationToken cancellationToken = default);
+    Task<bool> MarkOutboxFailedAsync(Guid outboxId, Guid claimToken, string errorSummary, DateTimeOffset nextAttemptUtc, CancellationToken cancellationToken = default);
 }
 
 public sealed class PostgresEnquiryRepository : IEnquiryRepository
 {
+    public const int MaxAttempts = 5;
+
     private readonly string _connectionString;
     private readonly bool _autoInit;
     private readonly ILogger<PostgresEnquiryRepository> _logger;
@@ -186,11 +188,11 @@ public sealed class PostgresEnquiryRepository : IEnquiryRepository
                     INSERT INTO site_email_outbox (
                         id, enquiry_id, reference_number, message_kind, to_address, reply_to_address,
                         subject, html_body, plain_text_body, status, attempt_count, next_attempt_utc,
-                        lease_until_utc, claimed_by
+                        lease_until_utc, claimed_by, claim_token
                     ) VALUES (
                         @id, @enqId, @ref, @kind, @to, @replyTo,
                         @subject, @html, @plain, @status, @attempts, @nextAttempt,
-                        NULL, NULL
+                        NULL, NULL, NULL
                     ) ON CONFLICT (enquiry_id, message_kind) DO NOTHING;
                     """;
                 ocmd.Parameters.AddWithValue("id", entry.Id);
@@ -240,14 +242,16 @@ public sealed class PostgresEnquiryRepository : IEnquiryRepository
         cmd.Transaction = tx;
 
         var idFilter = specificOutboxIds is { Count: > 0 } ? "AND id = ANY(@ids)" : string.Empty;
+        // Attempt count is incremented ATOMICALLY on claim so repeated worker crashes cannot bypass MaxAttempts.
+        // Each claimed row receives its own unique UUID claim_token (fencing token).
         cmd.CommandText = $"""
             WITH claimed AS (
                 SELECT id
                 FROM site_email_outbox
                 WHERE (
-                    (status IN (@pending, @failed) AND next_attempt_utc <= @now AND attempt_count < 5)
+                    (status IN (@pending, @failed) AND next_attempt_utc <= @now AND attempt_count < @maxAttempts)
                     OR
-                    (status = @processing AND (lease_until_utc IS NULL OR lease_until_utc <= @now) AND attempt_count < 5)
+                    (status = @processing AND (lease_until_utc IS NULL OR lease_until_utc <= @now) AND attempt_count < @maxAttempts)
                 )
                 {idFilter}
                 ORDER BY next_attempt_utc ASC
@@ -256,17 +260,20 @@ public sealed class PostgresEnquiryRepository : IEnquiryRepository
             )
             UPDATE site_email_outbox o
             SET status = @processing,
+                attempt_count = o.attempt_count + 1,
                 lease_until_utc = @leaseUntil,
-                claimed_by = @workerId
+                claimed_by = @workerId,
+                claim_token = gen_random_uuid()
             FROM claimed
             WHERE o.id = claimed.id
             RETURNING o.id, o.enquiry_id, o.reference_number, o.message_kind, o.to_address, o.reply_to_address,
                       o.subject, o.html_body, o.plain_text_body, o.status, o.attempt_count, o.next_attempt_utc,
-                      o.last_error, o.external_message_id, o.sent_at_utc, o.lease_until_utc, o.claimed_by;
+                      o.last_error, o.external_message_id, o.sent_at_utc, o.lease_until_utc, o.claimed_by, o.claim_token;
             """;
         cmd.Parameters.AddWithValue("pending", (int)EmailDeliveryStatus.Pending);
         cmd.Parameters.AddWithValue("failed", (int)EmailDeliveryStatus.Failed);
         cmd.Parameters.AddWithValue("processing", (int)EmailDeliveryStatus.Processing);
+        cmd.Parameters.AddWithValue("maxAttempts", MaxAttempts);
         cmd.Parameters.AddWithValue("now", nowUtc);
         cmd.Parameters.AddWithValue("leaseUntil", leaseUntil);
         cmd.Parameters.AddWithValue("workerId", safeWorker);
@@ -298,7 +305,8 @@ public sealed class PostgresEnquiryRepository : IEnquiryRepository
                     reader.IsDBNull(13) ? null : reader.GetString(13),
                     reader.IsDBNull(14) ? null : reader.GetFieldValue<DateTimeOffset>(14),
                     reader.IsDBNull(15) ? null : reader.GetFieldValue<DateTimeOffset>(15),
-                    reader.IsDBNull(16) ? null : reader.GetString(16)));
+                    reader.IsDBNull(16) ? null : reader.GetString(16),
+                    reader.IsDBNull(17) ? null : reader.GetGuid(17)));
             }
         }
 
@@ -306,7 +314,12 @@ public sealed class PostgresEnquiryRepository : IEnquiryRepository
         return results;
     }
 
-    public async Task MarkOutboxSentAsync(Guid outboxId, string? externalMessageId, DateTimeOffset sentAtUtc, CancellationToken cancellationToken = default)
+    public async Task<bool> MarkOutboxSentAsync(
+        Guid outboxId,
+        Guid claimToken,
+        string? externalMessageId,
+        DateTimeOffset sentAtUtc,
+        CancellationToken cancellationToken = default)
     {
         await EnsureSchemaAsync(cancellationToken);
         await using var conn = new NpgsqlConnection(_connectionString);
@@ -319,39 +332,48 @@ public sealed class PostgresEnquiryRepository : IEnquiryRepository
                 sent_at_utc = @sentAt,
                 last_error = NULL,
                 lease_until_utc = NULL,
-                claimed_by = NULL
-            WHERE id = @id;
+                claimed_by = NULL,
+                claim_token = NULL
+            WHERE id = @id AND claim_token = @claimToken AND status = @processing;
             """;
         cmd.Parameters.AddWithValue("sent", (int)EmailDeliveryStatus.Sent);
+        cmd.Parameters.AddWithValue("processing", (int)EmailDeliveryStatus.Processing);
+        cmd.Parameters.AddWithValue("claimToken", claimToken);
         cmd.Parameters.AddWithValue("extId", (object?)externalMessageId ?? DBNull.Value);
         cmd.Parameters.AddWithValue("sentAt", sentAtUtc);
         cmd.Parameters.AddWithValue("id", outboxId);
-        await cmd.ExecuteNonQueryAsync(cancellationToken);
+        return await cmd.ExecuteNonQueryAsync(cancellationToken) == 1;
     }
 
-    public async Task MarkOutboxFailedAsync(Guid outboxId, string errorSummary, int attemptCount, DateTimeOffset nextAttemptUtc, CancellationToken cancellationToken = default)
+    public async Task<bool> MarkOutboxFailedAsync(
+        Guid outboxId,
+        Guid claimToken,
+        string errorSummary,
+        DateTimeOffset nextAttemptUtc,
+        CancellationToken cancellationToken = default)
     {
         await EnsureSchemaAsync(cancellationToken);
         await using var conn = new NpgsqlConnection(_connectionString);
         await conn.OpenAsync(cancellationToken);
         await using var cmd = conn.CreateCommand();
+        // Does NOT increment attempt_count — already incremented atomically on claim (no double-counting).
         cmd.CommandText = """
             UPDATE site_email_outbox
             SET status = @failed,
                 last_error = @err,
-                attempt_count = @attempts,
                 next_attempt_utc = @next,
                 lease_until_utc = NULL,
-                claimed_by = NULL
-            WHERE id = @id AND status <> @sent;
+                claimed_by = NULL,
+                claim_token = NULL
+            WHERE id = @id AND claim_token = @claimToken AND status = @processing;
             """;
         cmd.Parameters.AddWithValue("failed", (int)EmailDeliveryStatus.Failed);
-        cmd.Parameters.AddWithValue("sent", (int)EmailDeliveryStatus.Sent);
+        cmd.Parameters.AddWithValue("processing", (int)EmailDeliveryStatus.Processing);
+        cmd.Parameters.AddWithValue("claimToken", claimToken);
         cmd.Parameters.AddWithValue("err", errorSummary.Length > 300 ? errorSummary[..300] : errorSummary);
-        cmd.Parameters.AddWithValue("attempts", attemptCount);
         cmd.Parameters.AddWithValue("next", nextAttemptUtc);
         cmd.Parameters.AddWithValue("id", outboxId);
-        await cmd.ExecuteNonQueryAsync(cancellationToken);
+        return await cmd.ExecuteNonQueryAsync(cancellationToken) == 1;
     }
 
     private const string SchemaSql = """
@@ -390,11 +412,13 @@ public sealed class PostgresEnquiryRepository : IEnquiryRepository
             sent_at_utc timestamptz NULL,
             lease_until_utc timestamptz NULL,
             claimed_by varchar(64) NULL,
+            claim_token uuid NULL,
             UNIQUE (enquiry_id, message_kind)
         );
 
         ALTER TABLE site_email_outbox ADD COLUMN IF NOT EXISTS lease_until_utc timestamptz NULL;
         ALTER TABLE site_email_outbox ADD COLUMN IF NOT EXISTS claimed_by varchar(64) NULL;
+        ALTER TABLE site_email_outbox ADD COLUMN IF NOT EXISTS claim_token uuid NULL;
 
         CREATE INDEX IF NOT EXISTS ix_site_email_outbox_pending
             ON site_email_outbox (status, next_attempt_utc, lease_until_utc);

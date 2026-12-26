@@ -83,6 +83,7 @@
                         <TurnstileWidget @ref="_turnstileWidget"
                                          Enabled="Turnstile.IsEnabled"
                                          SiteKey="@Turnstile.SiteKey"
+                                         Action="demo"
                                          TokenChanged="OnTurnstileTokenChanged" />
                         <div class="mb-3 form-check">
                             <InputCheckbox id="demo-consent" class="form-check-input" @bind-Value="_model.PrivacyConsentAccepted" />

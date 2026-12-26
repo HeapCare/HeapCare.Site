@@ -11,6 +11,7 @@ public sealed class TurnstileOptions
     public bool Enabled { get; set; }
     public string SiteKey { get; set; } = string.Empty;
     public string SecretKey { get; set; } = string.Empty;
+    public string? ExpectedHostname { get; set; }
     public string VerifyEndpoint { get; set; } = "https://challenges.cloudflare.com/turnstile/v0/siteverify";
 }
 
@@ -18,7 +19,7 @@ public interface ITurnstileVerifier
 {
     bool IsEnabled { get; }
     string SiteKey { get; }
-    Task<bool> VerifyAsync(string? token, string? remoteIp, CancellationToken cancellationToken = default);
+    Task<bool> VerifyAsync(string? token, string? remoteIp, string? expectedAction = null, CancellationToken cancellationToken = default);
 }
 
 public sealed class CloudflareTurnstileVerifier : ITurnstileVerifier
@@ -40,7 +41,11 @@ public sealed class CloudflareTurnstileVerifier : ITurnstileVerifier
     public bool IsEnabled => _options.Enabled;
     public string SiteKey => _options.SiteKey;
 
-    public async Task<bool> VerifyAsync(string? token, string? remoteIp, CancellationToken cancellationToken = default)
+    public async Task<bool> VerifyAsync(
+        string? token,
+        string? remoteIp,
+        string? expectedAction = null,
+        CancellationToken cancellationToken = default)
     {
         if (!_options.Enabled)
         {
@@ -80,7 +85,34 @@ public sealed class CloudflareTurnstileVerifier : ITurnstileVerifier
 
             var json = await response.Content.ReadAsStringAsync(cancellationToken);
             using var doc = JsonDocument.Parse(json);
-            return doc.RootElement.TryGetProperty("success", out var successProp) && successProp.GetBoolean();
+            var root = doc.RootElement;
+
+            if (!root.TryGetProperty("success", out var successProp) || !successProp.GetBoolean())
+            {
+                return false;
+            }
+
+            if (!string.IsNullOrWhiteSpace(_options.ExpectedHostname))
+            {
+                var actualHost = root.TryGetProperty("hostname", out var hostProp) ? hostProp.GetString() : null;
+                if (!string.Equals(actualHost, _options.ExpectedHostname.Trim(), StringComparison.OrdinalIgnoreCase))
+                {
+                    _logger.LogWarning("Turnstile hostname mismatch.");
+                    return false;
+                }
+            }
+
+            if (!string.IsNullOrWhiteSpace(expectedAction))
+            {
+                var actualAction = root.TryGetProperty("action", out var actProp) ? actProp.GetString() : null;
+                if (!string.Equals(actualAction, expectedAction.Trim(), StringComparison.Ordinal))
+                {
+                    _logger.LogWarning("Turnstile action mismatch.");
+                    return false;
+                }
+            }
+
+            return true;
         }
         catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or JsonException)
         {

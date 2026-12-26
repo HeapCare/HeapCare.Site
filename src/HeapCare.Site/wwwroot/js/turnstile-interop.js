@@ -1,7 +1,7 @@
 window.heapcareTurnstile = (function () {
     const widgets = new Map();
 
-    function render(elementId, siteKey, dotNetRef) {
+    function render(elementId, siteKey, action, dotNetRef) {
         const container = document.getElementById(elementId);
         if (!container) return null;
 
@@ -9,7 +9,7 @@ window.heapcareTurnstile = (function () {
             if (!window.turnstile || typeof window.turnstile.render !== "function") {
                 return false;
             }
-            const widgetId = window.turnstile.render(container, {
+            const opts = {
                 sitekey: siteKey,
                 callback: (token) => {
                     dotNetRef.invokeMethodAsync("OnTurnstileToken", token);
@@ -20,7 +20,11 @@ window.heapcareTurnstile = (function () {
                 "error-callback": () => {
                     dotNetRef.invokeMethodAsync("OnTurnstileError");
                 }
-            });
+            };
+            if (action) {
+                opts.action = action;
+            }
+            const widgetId = window.turnstile.render(container, opts);
             widgets.set(elementId, widgetId);
             return true;
         };

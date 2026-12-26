@@ -13,6 +13,7 @@
 @code {
     [Parameter] public bool Enabled { get; set; }
     [Parameter] public string SiteKey { get; set; } = string.Empty;
+    [Parameter] public string Action { get; set; } = string.Empty;
     [Parameter] public EventCallback<string?> TokenChanged { get; set; }
 
     private readonly string _elementId = $"cf-turnstile-{Guid.NewGuid():N}";
@@ -24,7 +25,7 @@
         if (firstRender && Enabled && !string.IsNullOrWhiteSpace(SiteKey))
         {
             _dotNetRef = DotNetObjectReference.Create(this);
-            await JS.InvokeVoidAsync("heapcareTurnstile.render", _elementId, SiteKey, _dotNetRef);
+            await JS.InvokeVoidAsync("heapcareTurnstile.render", _elementId, SiteKey, Action, _dotNetRef);
             _rendered = true;
         }
     }
