@@ -44,7 +44,14 @@
         await TokenChanged.InvokeAsync(null);
         if (_rendered)
         {
-            await JS.InvokeVoidAsync("heapcareTurnstile.reset", _elementId);
+            try
+            {
+                await JS.InvokeVoidAsync("heapcareTurnstile.reset", _elementId);
+            }
+            catch (Exception ex) when (ex is JSException or JSDisconnectedException or InvalidOperationException)
+            {
+                // Safe no-op so resetting Turnstile never terminates the Blazor circuit.
+            }
         }
     }
 
