@@ -1,10 +1,128 @@
 @page "/contact"
+@using HeapCare.Site.Services.Enquiries
+@using HeapCare.Site.Services.Security
+@inject EnquirySubmissionService EnquiryService
+@inject ITurnstileVerifier Turnstile
+@inject IHttpContextAccessor HttpContextAccessor
+
 <PageTitle>Contact HeapCare</PageTitle>
 <main class="page-shell">
-    <section class="page-hero"><div class="container"><span class="section-kicker">CONTACT</span><h1>Start a conversation<br/><span>about hospital workflows.</span></h1><p>Questions about the HeapCare product vision, current implementation, technical architecture or potential hospital requirements are welcome.</p></div></section>
-    <section class="section"><div class="container architecture-panel">
-        <div><span class="section-kicker">GET IN TOUCH</span><h2>Tell us what your hospital needs.</h2><p>HeapCare is under active development. A conversation can help clarify workflows, integration requirements and which capabilities are currently available versus planned.</p><p class="notice">The official HeapCare support contact is not yet published. Please do not send patient records, health information, credentials or other sensitive information through this page.</p></div>
-        <div class="architecture-list"><div><span class="arch-number">01</span><div><b>Product & module questions</b><small>Discuss the current platform foundation and roadmap.</small></div></div><div><span class="arch-number">02</span><div><b>Technical discussions</b><small>Review architecture, APIs and technology choices.</small></div></div><div><span class="arch-number">03</span><div><b>Hospital workflow discovery</b><small>Share operational needs for future validation.</small></div></div></div>
-    </div></section>
-    <section class="section compact-section"><div class="container notice"><b>Development and availability notice</b><p>HeapCare is not represented here as a generally available production service. Module availability, deployment arrangements, support commitments, pricing, service levels and customer references will be confirmed only when formally established. Please do not send patient records, health information, credentials or other sensitive data by email.</p></div></section>
+    <section class="page-hero">
+        <div class="container">
+            <span class="section-kicker">CONTACT</span>
+            <h1>Start a conversation<br/><span>about hospital workflows.</span></h1>
+            <p>Questions about the HeapCare product vision, current implementation, technical architecture or potential hospital requirements are welcome.</p>
+        </div>
+    </section>
+
+    <section class="section">
+        <div class="container architecture-panel">
+            <div>
+                <span class="section-kicker">GET IN TOUCH</span>
+                <h2>Tell us what your hospital needs.</h2>
+                <p>HeapCare is under active development. A conversation can help clarify workflows, integration requirements and which capabilities are currently available versus planned.</p>
+                <p class="notice">You can reach us directly at <a href="mailto:heapcare@gmail.com">heapcare@gmail.com</a> or submit the enquiry form. Please do not send patient records, health information, credentials or other sensitive information through this page.</p>
+                <div class="architecture-list" style="margin-top:1.5rem;">
+                    <div><span class="arch-number">01</span><div><b>Product &amp; module questions</b><small>Discuss the current platform foundation and roadmap.</small></div></div>
+                    <div><span class="arch-number">02</span><div><b>Technical discussions</b><small>Review architecture, APIs and technology choices.</small></div></div>
+                    <div><span class="arch-number">03</span><div><b>Hospital workflow discovery</b><small>Share operational needs for future validation.</small></div></div>
+                </div>
+            </div>
+
+            <div class="form-card" style="background:#fff;border:1px solid #dce3ee;border-radius:12px;padding:1.5rem;">
+                @if (!string.IsNullOrEmpty(_successReference))
+                {
+                    <div class="notice" role="status" style="background:#e7f6ec;border-color:#9dd6b1;color:#134e2a;padding:1rem;border-radius:8px;">
+                        <b>Enquiry received</b>
+                        <p style="margin:.5rem 0 0;">Thank you for contacting HeapCare. Our team will review your message and respond by email.</p>
+                        <p style="margin:.5rem 0 0;">Reference number: <strong>@_successReference</strong></p>
+                    </div>
+                }
+                else
+                {
+                    <EditForm Model="_model" OnValidSubmit="HandleSubmitAsync">
+                        <DataAnnotationsValidator />
+                        @if (!string.IsNullOrEmpty(_errorMessage))
+                        {
+                            <div class="notice" role="alert" style="background:#fdecec;border-color:#f5b5b5;color:#7f1d1d;padding:.75rem 1rem;border-radius:8px;margin-bottom:1rem;">@_errorMessage</div>
+                        }
+                        <div class="mb-3">
+                            <label class="form-label" for="contact-name">Full name *</label>
+                            <InputText id="contact-name" class="form-control" @bind-Value="_model.FullName" maxlength="120" />
+                            <ValidationMessage For="@(() => _model.FullName)" />
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label" for="contact-email">Email address *</label>
+                            <InputText id="contact-email" type="email" class="form-control" @bind-Value="_model.EmailAddress" maxlength="254" />
+                            <ValidationMessage For="@(() => _model.EmailAddress)" />
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label" for="contact-subject">Subject *</label>
+                            <InputText id="contact-subject" class="form-control" @bind-Value="_model.Subject" maxlength="160" />
+                            <ValidationMessage For="@(() => _model.Subject)" />
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label" for="contact-message">Message *</label>
+                            <InputTextArea id="contact-message" class="form-control" rows="5" @bind-Value="_model.Message" maxlength="3000" />
+                            <ValidationMessage For="@(() => _model.Message)" />
+                        </div>
+                        @if (Turnstile.IsEnabled && !string.IsNullOrWhiteSpace(Turnstile.SiteKey))
+                        {
+                            <div class="mb-3">
+                                <div class="cf-turnstile" data-sitekey="@Turnstile.SiteKey"></div>
+                                <small class="text-muted">Bot verification required before submission.</small>
+                            </div>
+                        }
+                        <div class="mb-3 form-check">
+                            <InputCheckbox id="contact-consent" class="form-check-input" @bind-Value="_model.PrivacyConsentAccepted" />
+                            <label class="form-check-label" for="contact-consent">I consent to HeapCare storing and using these details solely to respond to my enquiry. *</label>
+                            <ValidationMessage For="@(() => _model.PrivacyConsentAccepted)" />
+                        </div>
+                        <p class="notice" style="font-size:.85rem;margin-bottom:1rem;"><b>Important:</b> Do not submit patient records, medical information, passwords, or other sensitive data through this form.</p>
+                        <button type="submit" class="btn btn-primary" disabled="@_submitting">
+                            @(_submitting ? "Submitting..." : "Send Enquiry")
+                        </button>
+                    </EditForm>
+                }
+            </div>
+        </div>
+    </section>
+
+    <section class="section compact-section">
+        <div class="container notice">
+            <b>Development and availability notice</b>
+            <p>HeapCare is not represented here as a generally available production service. Module availability, deployment arrangements, support commitments, pricing, service levels and customer references will be confirmed only when formally established. Please do not send patient records, health information, credentials or other sensitive data by email.</p>
+        </div>
+    </section>
 </main>
+
+@code {
+    private readonly ContactEnquiryFormModel _model = new();
+    private bool _submitting;
+    private string? _errorMessage;
+    private string? _successReference;
+
+    private async Task HandleSubmitAsync()
+    {
+        if (_submitting) return;
+        _submitting = true;
+        _errorMessage = null;
+        try
+        {
+            var remoteIp = HttpContextAccessor.HttpContext?.Connection.RemoteIpAddress?.ToString();
+            var result = await EnquiryService.SubmitContactAsync(_model, remoteIp);
+            if (result.Succeeded)
+            {
+                _successReference = result.ReferenceNumber;
+            }
+            else
+            {
+                _errorMessage = result.ErrorMessage ?? "We could not submit your enquiry. Please try again.";
+            }
+        }
+        finally
+        {
+            _submitting = false;
+        }
+    }
+}

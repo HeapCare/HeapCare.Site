@@ -10,6 +10,12 @@
 *.userosscache
 *.sln.docstates
 *.env
+.env
+.env.*
+oauth*.json
+client_secret*.json
+*credentials*.json
+*.token
 
 # User-specific files (MonoDevelop/Xamarin Studio)
 *.userprefs
