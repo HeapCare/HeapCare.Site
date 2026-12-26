@@ -68,6 +68,19 @@ public sealed class PostgresEnquiryRepository : IEnquiryRepository
         }
         var uri = new Uri(raw);
         var userInfo = uri.UserInfo.Split(':', 2);
+        var sslMode = SslMode.Prefer;
+        if (!string.IsNullOrWhiteSpace(uri.Query))
+        {
+            foreach (var part in uri.Query.TrimStart('?').Split('&', StringSplitOptions.RemoveEmptyEntries))
+            {
+                var kv = part.Split('=', 2);
+                if (kv.Length == 2 && string.Equals(kv[0], "sslmode", StringComparison.OrdinalIgnoreCase))
+                {
+                    if (Enum.TryParse<SslMode>(kv[1], ignoreCase: true, out var parsedSsl))
+                        sslMode = parsedSsl;
+                }
+            }
+        }
         var builder = new NpgsqlConnectionStringBuilder
         {
             Host = uri.Host,
@@ -75,7 +88,9 @@ public sealed class PostgresEnquiryRepository : IEnquiryRepository
             Database = uri.AbsolutePath.TrimStart('/'),
             Username = userInfo.Length > 0 ? Uri.UnescapeDataString(userInfo[0]) : string.Empty,
             Password = userInfo.Length > 1 ? Uri.UnescapeDataString(userInfo[1]) : string.Empty,
-            SslMode = SslMode.Prefer
+            SslMode = sslMode,
+            Timeout = 10,
+            CommandTimeout = 15
         };
         return builder.ConnectionString;
     }

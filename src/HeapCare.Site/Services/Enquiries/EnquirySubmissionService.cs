@@ -268,7 +268,17 @@ public sealed class EnquirySubmissionService
             return new EnquirySubmissionResult(false, null, "Enquiry storage is currently unavailable. Please email heapcare@gmail.com directly.");
         }
 
-        var existing = await _repository.FindByIdempotencyKeyAsync(enquiry.IdempotencyKey, cancellationToken);
+        StoredEnquiry? existing;
+        try
+        {
+            existing = await _repository.FindByIdempotencyKeyAsync(enquiry.IdempotencyKey, cancellationToken);
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            _logger.LogError("Enquiry storage lookup failed for {Reference}: {ExceptionType}.", enquiry.ReferenceNumber, ex.GetType().Name);
+            return new EnquirySubmissionResult(false, null, "Enquiry storage is temporarily unreachable. Please try again shortly or email heapcare@gmail.com directly.");
+        }
+
         if (existing is not null)
         {
             _logger.LogInformation("Duplicate submission detected; returning existing reference {Reference}.", existing.ReferenceNumber);
@@ -314,7 +324,17 @@ public sealed class EnquirySubmissionService
                 SentAtUtc: null)
         };
 
-        var inserted = await _repository.SaveEnquiryWithOutboxAsync(enquiry, outboxEntries, cancellationToken);
+        bool inserted;
+        try
+        {
+            inserted = await _repository.SaveEnquiryWithOutboxAsync(enquiry, outboxEntries, cancellationToken);
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            _logger.LogError("Enquiry storage write failed for {Reference}: {ExceptionType}.", enquiry.ReferenceNumber, ex.GetType().Name);
+            return new EnquirySubmissionResult(false, null, "Enquiry storage is temporarily unreachable. Please try again shortly or email heapcare@gmail.com directly.");
+        }
+
         if (!inserted)
         {
             var retryExisting = await _repository.FindByIdempotencyKeyAsync(enquiry.IdempotencyKey, cancellationToken);
@@ -322,17 +342,25 @@ public sealed class EnquirySubmissionService
         }
 
         // Atomically claim the just-inserted rows so the background worker cannot race with immediate dispatch.
-        var claimed = await _repository.ClaimOutboxBatchAsync(
-            specificOutboxIds: outboxEntries.Select(e => e.Id).ToArray(),
-            maxBatchSize: outboxEntries.Count,
-            leaseDuration: ClaimLeaseDuration,
-            workerId: $"inline-{Guid.NewGuid():N}"[..16],
-            nowUtc: DateTimeOffset.UtcNow,
-            cancellationToken: cancellationToken);
-
-        foreach (var entry in claimed)
+        try
         {
-            await DispatchSingleAsync(entry, cancellationToken);
+            var claimed = await _repository.ClaimOutboxBatchAsync(
+                specificOutboxIds: outboxEntries.Select(e => e.Id).ToArray(),
+                maxBatchSize: outboxEntries.Count,
+                leaseDuration: ClaimLeaseDuration,
+                workerId: $"inline-{Guid.NewGuid():N}"[..16],
+                nowUtc: DateTimeOffset.UtcNow,
+                cancellationToken: cancellationToken);
+
+            foreach (var entry in claimed)
+            {
+                await DispatchSingleAsync(entry, cancellationToken);
+            }
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            // Enquiry is ALREADY safely persisted in PostgreSQL; outbox worker will retry.
+            _logger.LogWarning("Immediate outbox dispatch deferred for {Reference}: {ExceptionType}.", enquiry.ReferenceNumber, ex.GetType().Name);
         }
 
         return new EnquirySubmissionResult(true, enquiry.ReferenceNumber, null);
