@@ -1,0 +1,65 @@
+@using Microsoft.JSInterop
+@implements IAsyncDisposable
+@inject IJSRuntime JS
+
+@if (Enabled && !string.IsNullOrWhiteSpace(SiteKey))
+{
+    <div class="mb-3">
+        <div id="@_elementId"></div>
+        <small class="text-muted">Bot verification required before submission.</small>
+    </div>
+}
+
+@code {
+    [Parameter] public bool Enabled { get; set; }
+    [Parameter] public string SiteKey { get; set; } = string.Empty;
+    [Parameter] public EventCallback<string?> TokenChanged { get; set; }
+
+    private readonly string _elementId = $"cf-turnstile-{Guid.NewGuid():N}";
+    private DotNetObjectReference<TurnstileWidget>? _dotNetRef;
+    private bool _rendered;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender && Enabled && !string.IsNullOrWhiteSpace(SiteKey))
+        {
+            _dotNetRef = DotNetObjectReference.Create(this);
+            await JS.InvokeVoidAsync("heapcareTurnstile.render", _elementId, SiteKey, _dotNetRef);
+            _rendered = true;
+        }
+    }
+
+    [JSInvokable]
+    public Task OnTurnstileToken(string token) => TokenChanged.InvokeAsync(token);
+
+    [JSInvokable]
+    public Task OnTurnstileExpired() => TokenChanged.InvokeAsync(null);
+
+    [JSInvokable]
+    public Task OnTurnstileError() => TokenChanged.InvokeAsync(null);
+
+    public async Task ResetAsync()
+    {
+        await TokenChanged.InvokeAsync(null);
+        if (_rendered)
+        {
+            await JS.InvokeVoidAsync("heapcareTurnstile.reset", _elementId);
+        }
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        if (_rendered)
+        {
+            try
+            {
+                await JS.InvokeVoidAsync("heapcareTurnstile.remove", _elementId);
+            }
+            catch (JSDisconnectedException)
+            {
+                // Circuit already closed.
+            }
+        }
+        _dotNetRef?.Dispose();
+    }
+}

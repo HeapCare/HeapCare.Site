@@ -49,12 +49,24 @@
 
 ---
 
-## 3. Build & Automated Test Results
+## 3. Review Findings Addressed (PR #22 Follow-Up)
 
-- **Command:** `dotnet test tests/HeapCare.Site.Tests/HeapCare.Site.Tests.csproj -c Release`
-- **Build:** `HeapCare.Site` & `HeapCare.Site.Tests` succeeded (`net8.0`, 0 errors)
-- **Test Result:** **`Passed! - Failed: 0, Passed: 13, Skipped: 0, Total: 13` (93 ms)**
-- **Covered scenarios:** valid demo & contact submissions, invalid/header-injected emails, missing mandatory fields & consent, HTML encoding & `Reply-To` header integrity, OAuth token refresh + base64url MIME send, OAuth `401` failure without losing enquiry, delivery failure + successful retry, duplicate-submission idempotency, rate-limit throttle, Turnstile rejection.
+1. **Cloudflare Turnstile end-to-end:** Added `wwwroot/js/turnstile-interop.js`, `Shared/TurnstileWidget.razor` (`IJSRuntime` + `DotNetObjectReference` token/expired/error callbacks + `ResetAsync()` after every submission), conditional official script load in `Pages/_Host.cshtml`, and wired into both `/demo` and `/contact`.
+2. **Rate limiting & trustworthy client IP:** Removed `IHttpContextAccessor` from interactive Blazor events; captured initial client IP once in `_Host.cshtml` → `App.razor` → scoped `EnquiryClientContext`; configured `ForwardedHeadersOptions` (`ForwardLimit = 1`); applied ASP.NET Core `GlobalLimiter` to `/demo` and `/contact` (leaving `/health` unthrottled); bounded `SlidingWindowSubmissionThrottle` (`maxTrackedKeys = 5000` + periodic expired-bucket sweep + `maxGlobalRequests = 60` against rotating emails).
+3. **PostgreSQL outbox concurrency:** Added `EmailDeliveryStatus.Processing = 4`, `lease_until_utc`, and `claimed_by`; implemented atomic `ClaimOutboxBatchAsync` inside a transaction using **`FOR UPDATE SKIP LOCKED`** with expired-lease recovery; both immediate inline dispatch and the background retry worker claim exclusively via `ClaimOutboxBatchAsync`.
+4. **Idempotency fix:** `ComputeIdempotencyKey` now hashes `kind | email | organization | subject | message | 5-min bucket` so identical double-clicks return the existing reference (`IsDuplicate: true`) while same-email, same-subject, different-message enquiries are **both accepted**.
+5. **Automated CI & PostgreSQL integration tests:** Updated `.github/workflows/ci.yml` to run a `postgres:16-alpine` service container, execute `dotnet test` with `TEST_POSTGRES_CONNECTION_STRING`, and smoke-test `/privacy`. Added `tests/HeapCare.Site.Tests/PostgresOutboxIntegrationTests.cs`.
+6. **Privacy notice & retention guidance:** Added `src/HeapCare.Site/Pages/Privacy.razor` (`/privacy`) documenting collected fields, consent, storage, Gmail API HTTPS processing, retention guidance (pending legal/DPO review), and `heapcare@gmail.com` contact; linked from `/demo` and `/contact`.
+7. **Updated evidence:** Reflected below.
+
+---
+
+## 4. Build & Automated Test Results
+
+- **Command (with live PostgreSQL `heapcare_site_test` database):** `dotnet test tests/HeapCare.Site.Tests/HeapCare.Site.Tests.csproj -c Release --no-restore`
+- **Build:** `HeapCare.Site` & `HeapCare.Site.Tests` succeeded (`net8.0`, 0 warnings, 0 errors)
+- **Test Result:** **`Passed! - Failed: 0, Passed: 17, Skipped: 0, Total: 17` (478 ms)**
+- **Covered scenarios:** valid demo & contact submissions, invalid/header-injected emails, missing mandatory fields & consent, HTML encoding & `Reply-To` header integrity, OAuth token refresh + base64url MIME send, OAuth `401` failure without losing enquiry, delivery failure + successful retry, duplicate-submission idempotency, **same-email/same-subject/different-message acceptance**, **bounded rotating-email throttle**, Turnstile rejection, and **real PostgreSQL `FOR UPDATE SKIP LOCKED` concurrent claim + expired lease recovery + full Demo submission**.
 
 ---
 

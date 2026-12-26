@@ -26,14 +26,19 @@ CREATE TABLE IF NOT EXISTS site_email_outbox (
     subject varchar(200) NOT NULL,
     html_body text NOT NULL,
     plain_text_body text NOT NULL,
-    status integer NOT NULL, -- 1 = Pending, 2 = Sent, 3 = Failed
+    status integer NOT NULL, -- 1 = Pending, 2 = Sent, 3 = Failed, 4 = Processing
     attempt_count integer NOT NULL DEFAULT 0,
     next_attempt_utc timestamptz NOT NULL,
     last_error varchar(300) NULL,
     external_message_id varchar(128) NULL,
     sent_at_utc timestamptz NULL,
+    lease_until_utc timestamptz NULL,
+    claimed_by varchar(64) NULL,
     UNIQUE (enquiry_id, message_kind)
 );
 
+ALTER TABLE site_email_outbox ADD COLUMN IF NOT EXISTS lease_until_utc timestamptz NULL;
+ALTER TABLE site_email_outbox ADD COLUMN IF NOT EXISTS claimed_by varchar(64) NULL;
+
 CREATE INDEX IF NOT EXISTS ix_site_email_outbox_pending
-    ON site_email_outbox (status, next_attempt_utc);
+    ON site_email_outbox (status, next_attempt_utc, lease_until_utc);

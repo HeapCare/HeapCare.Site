@@ -39,7 +39,7 @@ public sealed class EnquiryOutboxBackgroundService : BackgroundService
             {
                 using var scope = _scopeFactory.CreateScope();
                 var service = scope.ServiceProvider.GetRequiredService<EnquirySubmissionService>();
-                var sent = await service.ProcessPendingOutboxAsync(10, stoppingToken);
+                var sent = await service.ProcessPendingOutboxAsync(10, cancellationToken: stoppingToken);
                 if (sent > 0)
                 {
                     _logger.LogInformation("Outbox retry worker dispatched {Count} pending email(s).", sent);

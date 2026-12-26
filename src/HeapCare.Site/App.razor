@@ -1,4 +1,6 @@
-﻿<Router AppAssembly="@typeof(App).Assembly">
+﻿@inject HeapCare.Site.Services.Enquiries.EnquiryClientContext ClientContext
+
+<Router AppAssembly="@typeof(App).Assembly">
     <Found Context="routeData">
         <RouteView RouteData="@routeData" DefaultLayout="@typeof(MainLayout)" />
         <FocusOnNavigate RouteData="@routeData" Selector="h1" />
@@ -10,3 +12,15 @@
         </LayoutView>
     </NotFound>
 </Router>
+
+@code {
+    [Parameter] public string? InitialClientIp { get; set; }
+
+    protected override void OnInitialized()
+    {
+        if (!string.IsNullOrWhiteSpace(InitialClientIp))
+        {
+            ClientContext.RemoteIp = InitialClientIp;
+        }
+    }
+}

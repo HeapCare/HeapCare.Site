@@ -18,7 +18,8 @@ public enum EmailDeliveryStatus
 {
     Pending = 1,
     Sent = 2,
-    Failed = 3
+    Failed = 3,
+    Processing = 4
 }
 
 public sealed class DemoEnquiryFormModel
@@ -110,7 +111,9 @@ public sealed record EmailOutboxEntry(
     DateTimeOffset NextAttemptUtc,
     string? LastError,
     string? ExternalMessageId,
-    DateTimeOffset? SentAtUtc);
+    DateTimeOffset? SentAtUtc,
+    DateTimeOffset? LeaseUntilUtc = null,
+    string? ClaimedBy = null);
 
 public sealed record EnquirySubmissionResult(
     bool Succeeded,

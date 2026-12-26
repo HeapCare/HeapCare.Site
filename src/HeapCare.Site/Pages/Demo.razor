@@ -2,8 +2,8 @@
 @using HeapCare.Site.Services.Enquiries
 @using HeapCare.Site.Services.Security
 @inject EnquirySubmissionService EnquiryService
+@inject EnquiryClientContext ClientContext
 @inject ITurnstileVerifier Turnstile
-@inject IHttpContextAccessor HttpContextAccessor
 
 <PageTitle>Request a Demo | HeapCare</PageTitle>
 <main class="page-shell">
@@ -80,16 +80,15 @@
                             <InputTextArea id="demo-message" class="form-control" rows="4" @bind-Value="_model.Message" maxlength="2000" />
                             <ValidationMessage For="@(() => _model.Message)" />
                         </div>
-                        @if (Turnstile.IsEnabled && !string.IsNullOrWhiteSpace(Turnstile.SiteKey))
-                        {
-                            <div class="mb-3">
-                                <div class="cf-turnstile" data-sitekey="@Turnstile.SiteKey"></div>
-                                <small class="text-muted">Bot verification required before submission.</small>
-                            </div>
-                        }
+                        <TurnstileWidget @ref="_turnstileWidget"
+                                         Enabled="Turnstile.IsEnabled"
+                                         SiteKey="@Turnstile.SiteKey"
+                                         TokenChanged="OnTurnstileTokenChanged" />
                         <div class="mb-3 form-check">
                             <InputCheckbox id="demo-consent" class="form-check-input" @bind-Value="_model.PrivacyConsentAccepted" />
-                            <label class="form-check-label" for="demo-consent">I consent to HeapCare storing and using these business contact details solely to respond to my demo request. *</label>
+                            <label class="form-check-label" for="demo-consent">
+                                I consent to HeapCare storing and using these business contact details solely to respond to my demo request, as described in the <a href="/privacy">Privacy Notice</a>. *
+                            </label>
                             <ValidationMessage For="@(() => _model.PrivacyConsentAccepted)" />
                         </div>
                         <p class="notice" style="font-size:.85rem;margin-bottom:1rem;"><b>Important:</b> Do not submit patient records, medical information, passwords, or other sensitive data through this form.</p>
@@ -105,9 +104,12 @@
 
 @code {
     private readonly DemoEnquiryFormModel _model = new();
+    private TurnstileWidget? _turnstileWidget;
     private bool _submitting;
     private string? _errorMessage;
     private string? _successReference;
+
+    private void OnTurnstileTokenChanged(string? token) => _model.TurnstileToken = token;
 
     private async Task HandleSubmitAsync()
     {
@@ -116,8 +118,7 @@
         _errorMessage = null;
         try
         {
-            var remoteIp = HttpContextAccessor.HttpContext?.Connection.RemoteIpAddress?.ToString();
-            var result = await EnquiryService.SubmitDemoAsync(_model, remoteIp);
+            var result = await EnquiryService.SubmitDemoAsync(_model, ClientContext.RemoteIp);
             if (result.Succeeded)
             {
                 _successReference = result.ReferenceNumber;
@@ -129,6 +130,10 @@
         }
         finally
         {
+            if (_turnstileWidget is not null)
+            {
+                await _turnstileWidget.ResetAsync();
+            }
             _submitting = false;
         }
     }

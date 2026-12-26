@@ -16,7 +16,13 @@ public interface IEnquiryRepository
     bool IsConfigured { get; }
     Task<StoredEnquiry?> FindByIdempotencyKeyAsync(string idempotencyKey, CancellationToken cancellationToken = default);
     Task<bool> SaveEnquiryWithOutboxAsync(StoredEnquiry enquiry, IReadOnlyList<EmailOutboxEntry> outboxEntries, CancellationToken cancellationToken = default);
-    Task<IReadOnlyList<EmailOutboxEntry>> GetPendingOutboxAsync(int maxBatchSize, DateTimeOffset nowUtc, CancellationToken cancellationToken = default);
+    Task<IReadOnlyList<EmailOutboxEntry>> ClaimOutboxBatchAsync(
+        IReadOnlyCollection<Guid>? specificOutboxIds,
+        int maxBatchSize,
+        TimeSpan leaseDuration,
+        string workerId,
+        DateTimeOffset nowUtc,
+        CancellationToken cancellationToken = default);
     Task MarkOutboxSentAsync(Guid outboxId, string? externalMessageId, DateTimeOffset sentAtUtc, CancellationToken cancellationToken = default);
     Task MarkOutboxFailedAsync(Guid outboxId, string errorSummary, int attemptCount, DateTimeOffset nextAttemptUtc, CancellationToken cancellationToken = default);
 }
@@ -179,10 +185,12 @@ public sealed class PostgresEnquiryRepository : IEnquiryRepository
                 ocmd.CommandText = """
                     INSERT INTO site_email_outbox (
                         id, enquiry_id, reference_number, message_kind, to_address, reply_to_address,
-                        subject, html_body, plain_text_body, status, attempt_count, next_attempt_utc
+                        subject, html_body, plain_text_body, status, attempt_count, next_attempt_utc,
+                        lease_until_utc, claimed_by
                     ) VALUES (
                         @id, @enqId, @ref, @kind, @to, @replyTo,
-                        @subject, @html, @plain, @status, @attempts, @nextAttempt
+                        @subject, @html, @plain, @status, @attempts, @nextAttempt,
+                        NULL, NULL
                     ) ON CONFLICT (enquiry_id, message_kind) DO NOTHING;
                     """;
                 ocmd.Parameters.AddWithValue("id", entry.Id);
@@ -211,48 +219,90 @@ public sealed class PostgresEnquiryRepository : IEnquiryRepository
         }
     }
 
-    public async Task<IReadOnlyList<EmailOutboxEntry>> GetPendingOutboxAsync(
-        int maxBatchSize, DateTimeOffset nowUtc, CancellationToken cancellationToken = default)
+    public async Task<IReadOnlyList<EmailOutboxEntry>> ClaimOutboxBatchAsync(
+        IReadOnlyCollection<Guid>? specificOutboxIds,
+        int maxBatchSize,
+        TimeSpan leaseDuration,
+        string workerId,
+        DateTimeOffset nowUtc,
+        CancellationToken cancellationToken = default)
     {
         await EnsureSchemaAsync(cancellationToken);
+        var safeLimit = Math.Clamp(maxBatchSize, 1, 50);
+        var leaseUntil = nowUtc.Add(leaseDuration);
+        var safeWorker = workerId.Length > 64 ? workerId[..64] : workerId;
+
         await using var conn = new NpgsqlConnection(_connectionString);
         await conn.OpenAsync(cancellationToken);
+        await using var tx = await conn.BeginTransactionAsync(cancellationToken);
+
         await using var cmd = conn.CreateCommand();
-        cmd.CommandText = """
-            SELECT id, enquiry_id, reference_number, message_kind, to_address, reply_to_address,
-                   subject, html_body, plain_text_body, status, attempt_count, next_attempt_utc,
-                   last_error, external_message_id, sent_at_utc
-            FROM site_email_outbox
-            WHERE status IN (@pending, @failed) AND next_attempt_utc <= @now AND attempt_count < 5
-            ORDER BY next_attempt_utc ASC
-            LIMIT @limit;
+        cmd.Transaction = tx;
+
+        var idFilter = specificOutboxIds is { Count: > 0 } ? "AND id = ANY(@ids)" : string.Empty;
+        cmd.CommandText = $"""
+            WITH claimed AS (
+                SELECT id
+                FROM site_email_outbox
+                WHERE (
+                    (status IN (@pending, @failed) AND next_attempt_utc <= @now AND attempt_count < 5)
+                    OR
+                    (status = @processing AND (lease_until_utc IS NULL OR lease_until_utc <= @now) AND attempt_count < 5)
+                )
+                {idFilter}
+                ORDER BY next_attempt_utc ASC
+                LIMIT @limit
+                FOR UPDATE SKIP LOCKED
+            )
+            UPDATE site_email_outbox o
+            SET status = @processing,
+                lease_until_utc = @leaseUntil,
+                claimed_by = @workerId
+            FROM claimed
+            WHERE o.id = claimed.id
+            RETURNING o.id, o.enquiry_id, o.reference_number, o.message_kind, o.to_address, o.reply_to_address,
+                      o.subject, o.html_body, o.plain_text_body, o.status, o.attempt_count, o.next_attempt_utc,
+                      o.last_error, o.external_message_id, o.sent_at_utc, o.lease_until_utc, o.claimed_by;
             """;
         cmd.Parameters.AddWithValue("pending", (int)EmailDeliveryStatus.Pending);
         cmd.Parameters.AddWithValue("failed", (int)EmailDeliveryStatus.Failed);
+        cmd.Parameters.AddWithValue("processing", (int)EmailDeliveryStatus.Processing);
         cmd.Parameters.AddWithValue("now", nowUtc);
-        cmd.Parameters.AddWithValue("limit", Math.Clamp(maxBatchSize, 1, 50));
+        cmd.Parameters.AddWithValue("leaseUntil", leaseUntil);
+        cmd.Parameters.AddWithValue("workerId", safeWorker);
+        cmd.Parameters.AddWithValue("limit", safeLimit);
+        if (specificOutboxIds is { Count: > 0 })
+        {
+            cmd.Parameters.AddWithValue("ids", specificOutboxIds.ToArray());
+        }
 
         var results = new List<EmailOutboxEntry>();
-        await using var reader = await cmd.ExecuteReaderAsync(cancellationToken);
-        while (await reader.ReadAsync(cancellationToken))
+        await using (var reader = await cmd.ExecuteReaderAsync(cancellationToken))
         {
-            results.Add(new EmailOutboxEntry(
-                reader.GetGuid(0),
-                reader.GetGuid(1),
-                reader.GetString(2),
-                (EmailMessageKind)reader.GetInt32(3),
-                reader.GetString(4),
-                reader.IsDBNull(5) ? null : reader.GetString(5),
-                reader.GetString(6),
-                reader.GetString(7),
-                reader.GetString(8),
-                (EmailDeliveryStatus)reader.GetInt32(9),
-                reader.GetInt32(10),
-                reader.GetFieldValue<DateTimeOffset>(11),
-                reader.IsDBNull(12) ? null : reader.GetString(12),
-                reader.IsDBNull(13) ? null : reader.GetString(13),
-                reader.IsDBNull(14) ? null : reader.GetFieldValue<DateTimeOffset>(14)));
+            while (await reader.ReadAsync(cancellationToken))
+            {
+                results.Add(new EmailOutboxEntry(
+                    reader.GetGuid(0),
+                    reader.GetGuid(1),
+                    reader.GetString(2),
+                    (EmailMessageKind)reader.GetInt32(3),
+                    reader.GetString(4),
+                    reader.IsDBNull(5) ? null : reader.GetString(5),
+                    reader.GetString(6),
+                    reader.GetString(7),
+                    reader.GetString(8),
+                    (EmailDeliveryStatus)reader.GetInt32(9),
+                    reader.GetInt32(10),
+                    reader.GetFieldValue<DateTimeOffset>(11),
+                    reader.IsDBNull(12) ? null : reader.GetString(12),
+                    reader.IsDBNull(13) ? null : reader.GetString(13),
+                    reader.IsDBNull(14) ? null : reader.GetFieldValue<DateTimeOffset>(14),
+                    reader.IsDBNull(15) ? null : reader.GetFieldValue<DateTimeOffset>(15),
+                    reader.IsDBNull(16) ? null : reader.GetString(16)));
+            }
         }
+
+        await tx.CommitAsync(cancellationToken);
         return results;
     }
 
@@ -264,7 +314,12 @@ public sealed class PostgresEnquiryRepository : IEnquiryRepository
         await using var cmd = conn.CreateCommand();
         cmd.CommandText = """
             UPDATE site_email_outbox
-            SET status = @sent, external_message_id = @extId, sent_at_utc = @sentAt, last_error = NULL
+            SET status = @sent,
+                external_message_id = @extId,
+                sent_at_utc = @sentAt,
+                last_error = NULL,
+                lease_until_utc = NULL,
+                claimed_by = NULL
             WHERE id = @id;
             """;
         cmd.Parameters.AddWithValue("sent", (int)EmailDeliveryStatus.Sent);
@@ -282,7 +337,12 @@ public sealed class PostgresEnquiryRepository : IEnquiryRepository
         await using var cmd = conn.CreateCommand();
         cmd.CommandText = """
             UPDATE site_email_outbox
-            SET status = @failed, last_error = @err, attempt_count = @attempts, next_attempt_utc = @next
+            SET status = @failed,
+                last_error = @err,
+                attempt_count = @attempts,
+                next_attempt_utc = @next,
+                lease_until_utc = NULL,
+                claimed_by = NULL
             WHERE id = @id AND status <> @sent;
             """;
         cmd.Parameters.AddWithValue("failed", (int)EmailDeliveryStatus.Failed);
@@ -328,10 +388,15 @@ public sealed class PostgresEnquiryRepository : IEnquiryRepository
             last_error varchar(300) NULL,
             external_message_id varchar(128) NULL,
             sent_at_utc timestamptz NULL,
+            lease_until_utc timestamptz NULL,
+            claimed_by varchar(64) NULL,
             UNIQUE (enquiry_id, message_kind)
         );
 
+        ALTER TABLE site_email_outbox ADD COLUMN IF NOT EXISTS lease_until_utc timestamptz NULL;
+        ALTER TABLE site_email_outbox ADD COLUMN IF NOT EXISTS claimed_by varchar(64) NULL;
+
         CREATE INDEX IF NOT EXISTS ix_site_email_outbox_pending
-            ON site_email_outbox (status, next_attempt_utc);
+            ON site_email_outbox (status, next_attempt_utc, lease_until_utc);
         """;
 }

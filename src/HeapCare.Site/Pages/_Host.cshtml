@@ -1,8 +1,10 @@
 @page "/"
 @namespace HeapCare.Site.Pages
 @addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+@inject Microsoft.Extensions.Options.IOptions<HeapCare.Site.Services.Security.TurnstileOptions> TurnstileOpts
 @{
     Layout = null;
+    var initialClientIp = HttpContext.Connection.RemoteIpAddress?.ToString();
 }
 <!DOCTYPE html>
 <html lang="en">
@@ -23,9 +25,14 @@
     <link href="css/site.css" rel="stylesheet" />
 </head>
 <body>
-    <app><component type="typeof(App)" render-mode="ServerPrerendered" /></app>
+    <app><component type="typeof(App)" render-mode="ServerPrerendered" param-InitialClientIp="initialClientIp" /></app>
     <script src="_framework/blazor.server.js"></script>
     <script src="_content/MudBlazor/MudBlazor.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="js/turnstile-interop.js"></script>
+    @if (TurnstileOpts.Value.Enabled && !string.IsNullOrWhiteSpace(TurnstileOpts.Value.SiteKey))
+    {
+        <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
+    }
 </body>
 </html>

@@ -263,6 +263,56 @@ public sealed class GmailApiAndEnquiryTests
     }
 
     [Fact]
+    public async Task SameEmailSameSubjectDifferentMessage_AreBothAccepted()
+    {
+        var repo = new FakeEnquiryRepository();
+        var sender = new RecordingEmailSender();
+        var svc = CreateService(repo, sender);
+
+        var first = await svc.SubmitContactAsync(new ContactEnquiryFormModel
+        {
+            FullName = "Dr. Neha Verma",
+            EmailAddress = "neha@hospital.example",
+            Subject = "Follow-up",
+            Message = "First distinct enquiry about outpatient queue workflows.",
+            PrivacyConsentAccepted = true
+        }, "203.0.113.18");
+
+        var second = await svc.SubmitContactAsync(new ContactEnquiryFormModel
+        {
+            FullName = "Dr. Neha Verma",
+            EmailAddress = "neha@hospital.example",
+            Subject = "Follow-up",
+            Message = "Second distinct enquiry about billing receipt templates.",
+            PrivacyConsentAccepted = true
+        }, "203.0.113.18");
+
+        Assert.True(first.Succeeded);
+        Assert.True(second.Succeeded);
+        Assert.False(first.IsDuplicate);
+        Assert.False(second.IsDuplicate);
+        Assert.NotEqual(first.ReferenceNumber, second.ReferenceNumber);
+        Assert.Equal(2, repo.Enquiries.Count);
+        Assert.Equal(4, sender.Sent.Count);
+    }
+
+    [Fact]
+    public void Throttle_EnforcesGlobalCapAndMaxTrackedKeys_AgainstRotatingEmails()
+    {
+        var now = DateTimeOffset.UtcNow;
+        var throttle = new SlidingWindowSubmissionThrottle(maxRequests: 5, windowMinutes: 10, maxGlobalRequests: 3, maxTrackedKeys: 2);
+
+        Assert.True(throttle.TryAcquire("email:a@example.com", now));
+        Assert.True(throttle.TryAcquire("email:b@example.com", now));
+        // Third distinct key exceeds maxTrackedKeys (2) -> blocked fail-closed
+        Assert.False(throttle.TryAcquire("email:c@example.com", now));
+        // Existing key still allowed up to global cap (3)
+        Assert.True(throttle.TryAcquire("email:a@example.com", now));
+        // Global cap (3) reached -> blocked even for existing key
+        Assert.False(throttle.TryAcquire("email:a@example.com", now));
+    }
+
+    [Fact]
     public async Task DuplicateSubmission_ReturnsExistingReferenceWithoutResending()
     {
         var repo = new FakeEnquiryRepository();
@@ -396,12 +446,31 @@ public sealed class GmailApiAndEnquiryTests
             return Task.FromResult(true);
         }
 
-        public Task<IReadOnlyList<EmailOutboxEntry>> GetPendingOutboxAsync(int maxBatchSize, DateTimeOffset nowUtc, CancellationToken cancellationToken = default) =>
-            Task.FromResult<IReadOnlyList<EmailOutboxEntry>>(
-                Outbox.Where(o => o.Status is EmailDeliveryStatus.Pending or EmailDeliveryStatus.Failed && o.NextAttemptUtc <= nowUtc && o.AttemptCount < 5)
-                    .Take(maxBatchSize)
-                    .Select(o => o.Entry)
-                    .ToList());
+        public Task<IReadOnlyList<EmailOutboxEntry>> ClaimOutboxBatchAsync(
+            IReadOnlyCollection<Guid>? specificOutboxIds,
+            int maxBatchSize,
+            TimeSpan leaseDuration,
+            string workerId,
+            DateTimeOffset nowUtc,
+            CancellationToken cancellationToken = default)
+        {
+            var claimed = Outbox
+                .Where(o =>
+                    (specificOutboxIds is null || specificOutboxIds.Count == 0 || specificOutboxIds.Contains(o.Entry.Id)) &&
+                    ((o.Status is EmailDeliveryStatus.Pending or EmailDeliveryStatus.Failed && o.NextAttemptUtc <= nowUtc && o.AttemptCount < 5) ||
+                     (o.Status == EmailDeliveryStatus.Processing && (o.Entry.LeaseUntilUtc is null || o.Entry.LeaseUntilUtc <= nowUtc) && o.AttemptCount < 5)))
+                .OrderBy(o => o.NextAttemptUtc)
+                .Take(maxBatchSize)
+                .ToList();
+
+            var leaseUntil = nowUtc.Add(leaseDuration);
+            foreach (var row in claimed)
+            {
+                row.Entry = row.Entry with { Status = EmailDeliveryStatus.Processing, LeaseUntilUtc = leaseUntil, ClaimedBy = workerId };
+            }
+
+            return Task.FromResult<IReadOnlyList<EmailOutboxEntry>>(claimed.Select(r => r.Entry).ToList());
+        }
 
         public Task MarkOutboxSentAsync(Guid outboxId, string? externalMessageId, DateTimeOffset sentAtUtc, CancellationToken cancellationToken = default)
         {

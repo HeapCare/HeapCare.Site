@@ -9,45 +9,111 @@ using Microsoft.Extensions.Options;
 
 namespace HeapCare.Site.Services.Enquiries;
 
+/// <summary>
+/// Captures the client IP once during the initial HTTP request/circuit setup
+/// so interactive Blazor Server events never rely on IHttpContextAccessor.
+/// </summary>
+public sealed class EnquiryClientContext
+{
+    public string? RemoteIp { get; set; }
+}
+
 public interface IEnquirySubmissionThrottle
 {
     bool TryAcquire(string partitionKey, DateTimeOffset nowUtc);
 }
 
+/// <summary>
+/// Bounded sliding-window throttle protecting both per-client-IP bursts
+/// and global rotating-email floods without unbounded memory growth.
+/// </summary>
 public sealed class SlidingWindowSubmissionThrottle : IEnquirySubmissionThrottle
 {
     private readonly ConcurrentDictionary<string, Queue<DateTimeOffset>> _buckets = new();
-    private readonly int _maxRequests;
+    private readonly Queue<DateTimeOffset> _globalBucket = new();
+    private readonly object _globalLock = new();
+    private readonly int _maxRequestsPerKey;
+    private readonly int _maxGlobalRequests;
+    private readonly int _maxTrackedKeys;
     private readonly TimeSpan _window;
+    private long _lastSweepTicks;
 
-    public SlidingWindowSubmissionThrottle(int maxRequests = 5, int windowMinutes = 10)
+    public SlidingWindowSubmissionThrottle(
+        int maxRequests = 5,
+        int windowMinutes = 10,
+        int maxGlobalRequests = 60,
+        int maxTrackedKeys = 5000)
     {
-        _maxRequests = maxRequests;
+        _maxRequestsPerKey = maxRequests;
+        _maxGlobalRequests = maxGlobalRequests;
+        _maxTrackedKeys = maxTrackedKeys;
         _window = TimeSpan.FromMinutes(windowMinutes);
     }
 
     public bool TryAcquire(string partitionKey, DateTimeOffset nowUtc)
     {
+        SweepIfNeeded(nowUtc);
+
+        lock (_globalLock)
+        {
+            while (_globalBucket.Count > 0 && nowUtc - _globalBucket.Peek() > _window)
+                _globalBucket.Dequeue();
+            if (_globalBucket.Count >= _maxGlobalRequests)
+                return false;
+        }
+
         var key = string.IsNullOrWhiteSpace(partitionKey) ? "anonymous" : partitionKey.Trim().ToLowerInvariant();
+        if (_buckets.Count >= _maxTrackedKeys && !_buckets.ContainsKey(key))
+        {
+            // Fail-closed against cardinality-explosion attacks (rotating IPs/emails).
+            return false;
+        }
+
         var queue = _buckets.GetOrAdd(key, _ => new Queue<DateTimeOffset>());
         lock (queue)
         {
             while (queue.Count > 0 && nowUtc - queue.Peek() > _window)
-            {
                 queue.Dequeue();
-            }
-            if (queue.Count >= _maxRequests)
-            {
+            if (queue.Count >= _maxRequestsPerKey)
                 return false;
-            }
             queue.Enqueue(nowUtc);
-            return true;
+        }
+
+        lock (_globalLock)
+        {
+            _globalBucket.Enqueue(nowUtc);
+        }
+        return true;
+    }
+
+    private void SweepIfNeeded(DateTimeOffset nowUtc)
+    {
+        var last = Interlocked.Read(ref _lastSweepTicks);
+        var nowTicks = nowUtc.UtcTicks;
+        if (last != 0 && nowTicks - last < TimeSpan.FromMinutes(2).Ticks) return;
+        if (Interlocked.CompareExchange(ref _lastSweepTicks, nowTicks, last) != last) return;
+
+        foreach (var kvp in _buckets)
+        {
+            var isEmpty = false;
+            lock (kvp.Value)
+            {
+                while (kvp.Value.Count > 0 && nowUtc - kvp.Value.Peek() > _window)
+                    kvp.Value.Dequeue();
+                isEmpty = kvp.Value.Count == 0;
+            }
+            if (isEmpty)
+            {
+                _buckets.TryRemove(kvp.Key, out _);
+            }
         }
     }
 }
 
 public sealed class EnquirySubmissionService
 {
+    private static readonly TimeSpan ClaimLeaseDuration = TimeSpan.FromMinutes(2);
+
     private readonly IEnquiryRepository _repository;
     private readonly IEmailSender _emailSender;
     private readonly ITurnstileVerifier _turnstile;
@@ -94,27 +160,30 @@ public sealed class EnquirySubmissionService
         }
 
         var now = DateTimeOffset.UtcNow;
-        if (!_throttle.TryAcquire(remoteIp ?? safeEmail, now))
+        var throttleKey = !string.IsNullOrWhiteSpace(remoteIp) ? $"ip:{remoteIp}" : $"email:{safeEmail}";
+        if (!_throttle.TryAcquire(throttleKey, now))
             return new EnquirySubmissionResult(false, null, "Too many requests. Please wait a few minutes before submitting again.", IsRateLimited: true);
 
         if (!await _turnstile.VerifyAsync(model.TurnstileToken, remoteIp, cancellationToken))
             return new EnquirySubmissionResult(false, null, "Security verification failed. Please complete the check and try again.");
 
+        var normalizedOrg = EmailMessageBuilder.SanitizeHeaderValue(model.OrganizationName, 160);
+        var normalizedMessage = NullIfWhiteSpace(model.Message?.Trim());
         var enquiry = new StoredEnquiry(
             Id: Guid.NewGuid(),
             ReferenceNumber: GenerateReference("DEMO", now),
             Kind: EnquiryKind.Demo,
             FullName: EmailMessageBuilder.SanitizeHeaderValue(model.FullName, 120),
             Email: safeEmail,
-            OrganizationName: EmailMessageBuilder.SanitizeHeaderValue(model.OrganizationName, 160),
+            OrganizationName: normalizedOrg,
             PhoneNumber: NullIfWhiteSpace(EmailMessageBuilder.SanitizeHeaderValue(model.PhoneNumber, 32)),
             Designation: NullIfWhiteSpace(EmailMessageBuilder.SanitizeHeaderValue(model.Designation, 120)),
             AreasOfInterest: NullIfWhiteSpace(EmailMessageBuilder.SanitizeHeaderValue(model.AreasOfInterest, 300)),
             Subject: EmailMessageBuilder.DemoAdminSubject,
-            Message: NullIfWhiteSpace(model.Message?.Trim()),
+            Message: normalizedMessage,
             PrivacyConsentAccepted: true,
             CreatedAtUtc: now,
-            IdempotencyKey: ComputeIdempotencyKey(EnquiryKind.Demo, safeEmail, model.OrganizationName, now));
+            IdempotencyKey: ComputeIdempotencyKey(EnquiryKind.Demo, safeEmail, normalizedOrg, EmailMessageBuilder.DemoAdminSubject, normalizedMessage, now));
 
         return await PersistAndDispatchAsync(enquiry, cancellationToken);
     }
@@ -142,12 +211,15 @@ public sealed class EnquirySubmissionService
         }
 
         var now = DateTimeOffset.UtcNow;
-        if (!_throttle.TryAcquire(remoteIp ?? safeEmail, now))
+        var throttleKey = !string.IsNullOrWhiteSpace(remoteIp) ? $"ip:{remoteIp}" : $"email:{safeEmail}";
+        if (!_throttle.TryAcquire(throttleKey, now))
             return new EnquirySubmissionResult(false, null, "Too many requests. Please wait a few minutes before submitting again.", IsRateLimited: true);
 
         if (!await _turnstile.VerifyAsync(model.TurnstileToken, remoteIp, cancellationToken))
             return new EnquirySubmissionResult(false, null, "Security verification failed. Please complete the check and try again.");
 
+        var normalizedSubject = EmailMessageBuilder.SanitizeHeaderValue(model.Subject, 160);
+        var normalizedMessage = model.Message.Trim();
         var enquiry = new StoredEnquiry(
             Id: Guid.NewGuid(),
             ReferenceNumber: GenerateReference("ENQ", now),
@@ -158,25 +230,32 @@ public sealed class EnquirySubmissionService
             PhoneNumber: null,
             Designation: null,
             AreasOfInterest: null,
-            Subject: EmailMessageBuilder.SanitizeHeaderValue(model.Subject, 160),
-            Message: model.Message.Trim(),
+            Subject: normalizedSubject,
+            Message: normalizedMessage,
             PrivacyConsentAccepted: true,
             CreatedAtUtc: now,
-            IdempotencyKey: ComputeIdempotencyKey(EnquiryKind.Contact, safeEmail, model.Subject, now));
+            IdempotencyKey: ComputeIdempotencyKey(EnquiryKind.Contact, safeEmail, null, normalizedSubject, normalizedMessage, now));
 
         return await PersistAndDispatchAsync(enquiry, cancellationToken);
     }
 
-    public async Task<int> ProcessPendingOutboxAsync(int maxBatchSize = 10, CancellationToken cancellationToken = default)
+    public async Task<int> ProcessPendingOutboxAsync(int maxBatchSize = 10, string? workerId = null, CancellationToken cancellationToken = default)
     {
         if (!_repository.IsConfigured) return 0;
 
-        var pending = await _repository.GetPendingOutboxAsync(maxBatchSize, DateTimeOffset.UtcNow, cancellationToken);
+        var claimed = await _repository.ClaimOutboxBatchAsync(
+            specificOutboxIds: null,
+            maxBatchSize: maxBatchSize,
+            leaseDuration: ClaimLeaseDuration,
+            workerId: workerId ?? $"retry-{Environment.MachineName}",
+            nowUtc: DateTimeOffset.UtcNow,
+            cancellationToken: cancellationToken);
+
         var sentCount = 0;
-        foreach (var entry in pending)
+        foreach (var entry in claimed)
         {
-            var sent = await DispatchSingleAsync(entry, cancellationToken);
-            if (sent) sentCount++;
+            if (await DispatchSingleAsync(entry, cancellationToken))
+                sentCount++;
         }
         return sentCount;
     }
@@ -242,8 +321,16 @@ public sealed class EnquirySubmissionService
             return new EnquirySubmissionResult(true, retryExisting?.ReferenceNumber ?? enquiry.ReferenceNumber, null, IsDuplicate: true);
         }
 
-        // Persist first, dispatch best-effort second. Email failure never loses the enquiry.
-        foreach (var entry in outboxEntries)
+        // Atomically claim the just-inserted rows so the background worker cannot race with immediate dispatch.
+        var claimed = await _repository.ClaimOutboxBatchAsync(
+            specificOutboxIds: outboxEntries.Select(e => e.Id).ToArray(),
+            maxBatchSize: outboxEntries.Count,
+            leaseDuration: ClaimLeaseDuration,
+            workerId: $"inline-{Guid.NewGuid():N}"[..16],
+            nowUtc: DateTimeOffset.UtcNow,
+            cancellationToken: cancellationToken);
+
+        foreach (var entry in claimed)
         {
             await DispatchSingleAsync(entry, cancellationToken);
         }
@@ -296,11 +383,24 @@ public sealed class EnquirySubmissionService
         return $"HC-{prefix}-{nowUtc:yyyyMMdd}-{suffix}";
     }
 
-    private static string ComputeIdempotencyKey(EnquiryKind kind, string email, string discriminator, DateTimeOffset nowUtc)
+    internal static string ComputeIdempotencyKey(
+        EnquiryKind kind,
+        string email,
+        string? organizationName,
+        string subject,
+        string? message,
+        DateTimeOffset nowUtc)
     {
-        // 5-minute window bucket prevents accidental double-clicks without blocking later enquiries.
+        // Include message content so same-email/same-subject distinct enquiries are NOT suppressed,
+        // while accidental double-clicks within 5 minutes share the same key.
         var bucket = nowUtc.ToUnixTimeSeconds() / 300;
-        var raw = $"{(int)kind}|{email.ToLowerInvariant()}|{discriminator.Trim().ToLowerInvariant()}|{bucket}";
+        var raw = string.Join('|',
+            ((int)kind).ToString(),
+            email.Trim().ToLowerInvariant(),
+            (organizationName ?? string.Empty).Trim().ToLowerInvariant(),
+            subject.Trim().ToLowerInvariant(),
+            (message ?? string.Empty).Trim(),
+            bucket.ToString());
         return Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(raw)));
     }
 
