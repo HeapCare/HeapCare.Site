@@ -144,6 +144,16 @@ public static class EmailMessageBuilder
             $"<div style=\"font-size:18px;font-weight:700;color:#0b3c6d;margin-top:2px;\">{WebUtility.HtmlEncode(enquiry.ReferenceNumber)}</div>" +
             $"</div>" +
             $"<p style=\"margin:0 0 8px;color:#475569;font-size:13px;\">For follow-up questions, please reply to this email or contact <a href=\"mailto:{WebUtility.HtmlEncode(contactEmail)}\" style=\"color:#0f5ea8;\">{WebUtility.HtmlEncode(contactEmail)}</a> and quote your reference number.</p>" +
+            (isDemo
+                ? "<div style=\"background:#f3faf8;border:1px solid #cdeae3;border-radius:8px;padding:12px 16px;margin:14px 0;\">" +
+                  "<div style=\"font-size:12px;font-weight:700;color:#102e3a;margin-bottom:6px;\">While you wait — explore HeapCare resources:</div>" +
+                  "<ul style=\"margin:0;padding-left:18px;font-size:13px;color:#334155;line-height:1.7;\">" +
+                  "<li><a href=\"https://heapcare-site.onrender.com/training\" style=\"color:#0f5ea8;\">Step-by-step role training videos</a></li>" +
+                  "<li><a href=\"https://heapcare-site.onrender.com/guide\" style=\"color:#0f5ea8;\">Complete user guide</a></li>" +
+                  "<li><a href=\"https://heapcare-site.onrender.com/features\" style=\"color:#0f5ea8;\">Platform capabilities</a></li>" +
+                  "</ul>" +
+                  "<p style=\"margin:8px 0 0;font-size:12px;color:#475569;\">Our team will send sandbox access instructions directly after reviewing your request.</p></div>"
+                : string.Empty) +
             $"<p style=\"margin:14px 0 0;color:#64748b;font-size:12px;\">Please do not share patient records, health information, passwords, or other sensitive data by email.</p>");
 
         var plain = string.Join("\n",
@@ -153,6 +163,9 @@ public static class EmailMessageBuilder
             string.Empty,
             $"Enquiry Reference: {enquiry.ReferenceNumber}",
             $"Contact Email: {contactEmail}",
+            isDemo
+                ? "\nExplore HeapCare while you wait:\n- Training Videos: https://heapcare-site.onrender.com/training\n- User Guide: https://heapcare-site.onrender.com/guide\n- Platform Capabilities: https://heapcare-site.onrender.com/features\n\nOur team will share sandbox access instructions directly after reviewing your request."
+                : string.Empty,
             string.Empty,
             "Please do not share patient records, health information, passwords, or other sensitive data by email.",
             string.Empty,
