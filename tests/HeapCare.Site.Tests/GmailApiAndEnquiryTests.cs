@@ -18,9 +18,9 @@ public sealed class GmailApiAndEnquiryTests
         ClientId = "test-client-id.apps.googleusercontent.com",
         ClientSecret = "test-client-secret",
         RefreshToken = "test-refresh-token",
-        SenderAddress = "heapcare@gmail.com",
+        SenderAddress = "team@heapcare.in",
         SenderName = "HeapCare",
-        AdminRecipient = "heapcare@gmail.com",
+        AdminRecipient = "team@heapcare.in",
         TokenEndpoint = "https://oauth2.googleapis.com/token",
         SendEndpoint = "https://gmail.googleapis.com/gmail/v1/users/me/messages/send"
     };
@@ -65,14 +65,14 @@ public sealed class GmailApiAndEnquiryTests
         Assert.All(repo.Outbox, o => Assert.Equal(EmailDeliveryStatus.Sent, o.Status));
 
         var adminMsg = Assert.Single(sender.Sent, m => m.Subject == "[HeapCare] New Demo Request");
-        Assert.Equal("heapcare@gmail.com", adminMsg.ToAddress);
+        Assert.Equal("team@heapcare.in", adminMsg.ToAddress);
         Assert.Equal("asha@citycare.example", adminMsg.ReplyToAddress);
         Assert.Contains(result.ReferenceNumber!, adminMsg.HtmlBody);
 
         var visitorMsg = Assert.Single(sender.Sent, m => m.Subject == "We received your HeapCare demo request");
         Assert.Equal("asha@citycare.example", visitorMsg.ToAddress);
         Assert.Contains("does not represent a booked or confirmed meeting", visitorMsg.PlainTextBody, StringComparison.OrdinalIgnoreCase);
-        Assert.Contains("heapcare@gmail.com", visitorMsg.PlainTextBody);
+        Assert.Contains("team@heapcare.in", visitorMsg.PlainTextBody);
     }
 
     [Fact]
@@ -94,7 +94,7 @@ public sealed class GmailApiAndEnquiryTests
         Assert.True(result.Succeeded);
         Assert.StartsWith("HC-ENQ-", result.ReferenceNumber);
         var adminMsg = Assert.Single(sender.Sent, m => m.Subject == "[HeapCare] New Website Enquiry");
-        Assert.Equal("heapcare@gmail.com", adminMsg.ToAddress);
+        Assert.Equal("team@heapcare.in", adminMsg.ToAddress);
         Assert.Equal("rohan@hospital.example", adminMsg.ReplyToAddress);
     }
 
@@ -163,10 +163,10 @@ public sealed class GmailApiAndEnquiryTests
         Assert.Contains("&lt;script&gt;alert(1)&lt;/script&gt;", html);
 
         var raw = EmailMessageBuilder.BuildRawMimeMessage(
-            "heapcare@gmail.com", "HeapCare", "heapcare@gmail.com",
+            "team@heapcare.in", "HeapCare", "team@heapcare.in",
             "visitor@example.com", "Hello\r\nBcc: evil@example.com", "Plain", "<p>Html</p>");
         var decoded = Encoding.UTF8.GetString(DecodeBase64Url(raw));
-        Assert.Contains("From: \"HeapCare\" <heapcare@gmail.com>", decoded);
+        Assert.Contains("From: \"HeapCare\" <team@heapcare.in>", decoded);
         Assert.Contains("Reply-To: visitor@example.com", decoded);
         Assert.DoesNotContain("\r\nBcc:", decoded);
     }
@@ -195,7 +195,7 @@ public sealed class GmailApiAndEnquiryTests
 
         var sender = new GmailApiEmailSender(new HttpClient(handler), Options.Create(EnabledGmailOptions()), NullLogger<GmailApiEmailSender>.Instance);
         var result = await sender.SendAsync(new EmailMessage(
-            "heapcare@gmail.com", "[HeapCare] New Demo Request", "<p>Hi</p>", "Hi", "visitor@example.com", "HC-DEMO-1"));
+            "team@heapcare.in", "[HeapCare] New Demo Request", "<p>Hi</p>", "Hi", "visitor@example.com", "HC-DEMO-1"));
 
         Assert.True(result.Succeeded);
         Assert.Equal("gmail-msg-123", result.ExternalMessageId);
@@ -204,7 +204,7 @@ public sealed class GmailApiAndEnquiryTests
         var raw = doc.RootElement.GetProperty("raw").GetString()!;
         var mime = Encoding.UTF8.GetString(DecodeBase64Url(raw));
         Assert.Contains("Reply-To: visitor@example.com", mime);
-        Assert.Contains("To: heapcare@gmail.com", mime);
+        Assert.Contains("To: team@heapcare.in", mime);
     }
 
     [Fact]

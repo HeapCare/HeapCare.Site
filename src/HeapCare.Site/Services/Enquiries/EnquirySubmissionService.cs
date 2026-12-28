@@ -265,7 +265,7 @@ public sealed class EnquirySubmissionService
         if (!_repository.IsConfigured)
         {
             _logger.LogError("Enquiry storage is not configured; cannot persist enquiry {Reference}.", enquiry.ReferenceNumber);
-            return new EnquirySubmissionResult(false, null, "Enquiry storage is currently unavailable. Please email heapcare@gmail.com directly.");
+            return new EnquirySubmissionResult(false, null, "Enquiry storage is currently unavailable. Please email team@heapcare.in directly.");
         }
 
         StoredEnquiry? existing;
@@ -276,7 +276,7 @@ public sealed class EnquirySubmissionService
         catch (Exception ex) when (ex is not OperationCanceledException)
         {
             _logger.LogError("Enquiry storage lookup failed for {Reference}: {Diagnostic}.", enquiry.ReferenceNumber, FormatSafeDbError(ex));
-            return new EnquirySubmissionResult(false, null, "Enquiry storage is temporarily unreachable. Please try again shortly or email heapcare@gmail.com directly.");
+            return new EnquirySubmissionResult(false, null, "Enquiry storage is temporarily unreachable. Please try again shortly or email team@heapcare.in directly.");
         }
 
         if (existing is not null)
@@ -332,7 +332,7 @@ public sealed class EnquirySubmissionService
         catch (Exception ex) when (ex is not OperationCanceledException)
         {
             _logger.LogError("Enquiry storage write failed for {Reference}: {Diagnostic}.", enquiry.ReferenceNumber, FormatSafeDbError(ex));
-            return new EnquirySubmissionResult(false, null, "Enquiry storage is temporarily unreachable. Please try again shortly or email heapcare@gmail.com directly.");
+            return new EnquirySubmissionResult(false, null, "Enquiry storage is temporarily unreachable. Please try again shortly or email team@heapcare.in directly.");
         }
 
         if (!inserted)

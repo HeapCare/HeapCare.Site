@@ -12,12 +12,12 @@ public sealed class GmailOptions
     public string RefreshToken { get; set; } = string.Empty;
 
     [EmailAddress]
-    public string SenderAddress { get; set; } = "heapcare@gmail.com";
+    public string SenderAddress { get; set; } = "team@heapcare.in";
 
     public string SenderName { get; set; } = "HeapCare";
 
     [EmailAddress]
-    public string AdminRecipient { get; set; } = "heapcare@gmail.com";
+    public string AdminRecipient { get; set; } = "team@heapcare.in";
 
     public string TokenEndpoint { get; set; } = "https://oauth2.googleapis.com/token";
     public string SendEndpoint { get; set; } = "https://gmail.googleapis.com/gmail/v1/users/me/messages/send";
