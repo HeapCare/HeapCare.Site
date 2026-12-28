@@ -18,6 +18,7 @@ builder.Services.AddSingleton<WeatherForecastService>();
 
 // Server-side options (secrets come exclusively from environment variables / secret store)
 builder.Services.Configure<GmailOptions>(builder.Configuration.GetSection(GmailOptions.SectionName));
+builder.Services.Configure<ZohoMailOptions>(builder.Configuration.GetSection(ZohoMailOptions.SectionName));
 builder.Services.Configure<EnquiryStorageOptions>(builder.Configuration.GetSection(EnquiryStorageOptions.SectionName));
 builder.Services.Configure<TurnstileOptions>(builder.Configuration.GetSection(TurnstileOptions.SectionName));
 
@@ -49,11 +50,21 @@ builder.Services.Configure<ForwardedHeadersOptions>(options =>
     }
 });
 
-// Gmail API HTTPS email sender (no SMTP, no MailKit)
-builder.Services.AddHttpClient<IEmailSender, GmailApiEmailSender>(client =>
+// HTTPS email sender (Zoho Mail REST API when ZohoMail:Enabled=true, otherwise Gmail API; zero SMTP)
+if (builder.Configuration.GetValue<bool>("ZohoMail:Enabled"))
 {
-    client.Timeout = TimeSpan.FromSeconds(15);
-});
+    builder.Services.AddHttpClient<IEmailSender, ZohoMailApiEmailSender>(client =>
+    {
+        client.Timeout = TimeSpan.FromSeconds(15);
+    });
+}
+else
+{
+    builder.Services.AddHttpClient<IEmailSender, GmailApiEmailSender>(client =>
+    {
+        client.Timeout = TimeSpan.FromSeconds(15);
+    });
+}
 
 // Cloudflare Turnstile server-side verifier
 builder.Services.AddHttpClient<ITurnstileVerifier, CloudflareTurnstileVerifier>(client =>
