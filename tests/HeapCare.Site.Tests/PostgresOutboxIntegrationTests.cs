@@ -102,7 +102,7 @@ public sealed class PostgresOutboxIntegrationTests
 
         var svc = new EnquirySubmissionService(
             repo, sender, new AlwaysAllowTurnstile(), new SlidingWindowSubmissionThrottle(5, 10),
-            Options.Create(new GmailOptions { Enabled = true, SenderAddress = "heapcare@gmail.com", AdminRecipient = "heapcare@gmail.com" }),
+            Options.Create(new GmailOptions { Enabled = true, SenderAddress = "team@heapcare.in", AdminRecipient = "team@heapcare.in" }),
             NullLogger<EnquirySubmissionService>.Instance);
 
         var res = await svc.SubmitDemoAsync(new DemoEnquiryFormModel
@@ -132,7 +132,7 @@ public sealed class PostgresOutboxIntegrationTests
         var outbox = new List<EmailOutboxEntry>
         {
             new(outboxId, enquiry.Id, enquiry.ReferenceNumber, EmailMessageKind.AdminNotification,
-                "heapcare@gmail.com", "pgtest@example.com", "[HeapCare] New Website Enquiry",
+                "team@heapcare.in", "pgtest@example.com", "[HeapCare] New Website Enquiry",
                 "<p>Admin</p>", "Admin", EmailDeliveryStatus.Pending, 0, now, null, null, null)
         };
         Assert.True(await repo.SaveEnquiryWithOutboxAsync(enquiry, outbox));
