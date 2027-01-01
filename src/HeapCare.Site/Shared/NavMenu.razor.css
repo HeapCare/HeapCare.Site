@@ -83,3 +83,52 @@
 .heapcare-drawer {
     background-color: #f8fafc;
 }
+
+.nav-dropdown {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+}
+
+.nav-dropdown-trigger {
+    background: transparent;
+    border: 0;
+    cursor: pointer;
+    font: inherit;
+}
+
+.nav-dropdown-menu {
+    display: none;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    min-width: 185px;
+    background: #ffffff;
+    border: 1px solid #d5e1ee;
+    border-radius: 10px;
+    box-shadow: 0 12px 28px rgba(16, 36, 58, 0.14);
+    padding: 6px;
+    z-index: 1200;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.nav-dropdown:hover .nav-dropdown-menu,
+.nav-dropdown:focus-within .nav-dropdown-menu {
+    display: flex;
+}
+
+.nav-dropdown-menu a {
+    padding: 8px 12px;
+    border-radius: 7px;
+    color: #10243a;
+    text-decoration: none;
+    font-size: 13.5px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.nav-dropdown-menu a:hover {
+    background: #e3f5f1;
+    color: #0e827c;
+}
