@@ -120,7 +120,19 @@ if (!app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
-app.UseStaticFiles();
+var staticContentTypes = new Microsoft.AspNetCore.StaticFiles.FileExtensionContentTypeProvider();
+staticContentTypes.Mappings[".apk"] = "application/vnd.android.package-archive";
+app.UseStaticFiles(new StaticFileOptions
+{
+    ContentTypeProvider = staticContentTypes,
+    OnPrepareResponse = ctx =>
+    {
+        if (ctx.File.Name.EndsWith(".apk", StringComparison.OrdinalIgnoreCase))
+        {
+            ctx.Context.Response.Headers.ContentDisposition = $"attachment; filename=\"{ctx.File.Name}\"";
+        }
+    }
+});
 app.UseRouting();
 app.UseRateLimiter();
 
