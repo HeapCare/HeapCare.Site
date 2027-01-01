@@ -8,11 +8,11 @@
 <PageTitle>Request a Demo | HeapCare</PageTitle>
 <main class="page-shell">
     <section class="page-hero">
-        <div class="container">
-            <span class="section-kicker">PRODUCT WALKTHROUGH</span>
-            <h1>See the platform<br/><span>as it develops.</span></h1>
-            <p>HeapCare is in active development. Submit your hospital workflow requirements below and our team will contact you to arrange a suitable demonstration. Submitting this form does not book or confirm a meeting.</p>
-        </div>
+            <div class="container">
+                <span class="section-kicker">DEMO &amp; ONBOARDING</span>
+                <h1>Tailored to your<br/><span>facility size.</span></h1>
+                <p>Tell us whether you are a solo doctor, a small clinic with staff, or a multi-specialty hospital. We will send you the right demo invite—no separate admin account needed for solo or small clinics.</p>
+            </div>
     </section>
 
     <section class="section">
@@ -72,6 +72,14 @@
                             <ValidationMessage For="@(() => _model.Designation)" />
                         </div>
                         <div class="mb-3">
+                            <label class="form-label" for="demo-facility-type">Facility type *</label>
+                            <InputSelect id="demo-facility-type" class="form-control" @bind-Value="_facilityType">
+                                <option value="Solo Doctor / Independent Clinic">Solo Doctor / Independent Clinic (one all-in-one doctor account)</option>
+                                <option value="Small Clinic with Staff">Small Clinic with Staff (founding doctor + Reception/Nurse/Pharmacy/Billing)</option>
+                                <option value="Large Multi-Specialty Hospital">Large Multi-Specialty Hospital (TenantAdmin + multi-department teams)</option>
+                            </InputSelect>
+                        </div>
+                        <div class="mb-3">
                             <label class="form-label" for="demo-interests">Areas of interest (optional)</label>
                             <InputText id="demo-interests" class="form-control" @bind-Value="_model.AreasOfInterest" maxlength="300" placeholder="e.g., OPD, Billing, Pharmacy, Diagnostics" />
                             <ValidationMessage For="@(() => _model.AreasOfInterest)" />
@@ -106,6 +114,7 @@
 
 @code {
     private readonly DemoEnquiryFormModel _model = new();
+    private string _facilityType = "Solo Doctor / Independent Clinic";
     private TurnstileWidget? _turnstileWidget;
     private bool _submitting;
     private string? _errorMessage;
@@ -120,7 +129,16 @@
         _errorMessage = null;
         try
         {
+            var originalInterests = _model.AreasOfInterest;
+            var tag = $"Facility: {_facilityType}";
+            _model.AreasOfInterest = string.IsNullOrWhiteSpace(originalInterests)
+                ? tag
+                : $"{tag} | {originalInterests.Trim()}";
+            if (_model.AreasOfInterest.Length > 300)
+                _model.AreasOfInterest = _model.AreasOfInterest[..300];
+
             var result = await EnquiryService.SubmitDemoAsync(_model, ClientContext.RemoteIp);
+            _model.AreasOfInterest = originalInterests;
             if (result.Succeeded)
             {
                 _successReference = result.ReferenceNumber;
