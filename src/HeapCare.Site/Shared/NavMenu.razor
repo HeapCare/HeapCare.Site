@@ -9,8 +9,10 @@
         <nav class="desktop-nav" aria-label="Main navigation">
             <a href="/" class="nav-item-link">Overview</a>
             <a href="/features" class="nav-item-link">Platform</a>
-            <a href="/clinical-workflow" class="nav-item-link">Clinical journey</a>
-            <a href="/hospital-journeys" class="nav-item-link">Hospital journeys</a>
+            <MudMenu Label="Journeys" Dense="true" AnchorOrigin="Origin.BottomLeft" TransformOrigin="Origin.TopLeft" Class="nav-item-link">
+                <MudMenuItem Href="/clinical-workflow" Icon="@Icons.Material.Filled.MedicalServices">Clinical journey</MudMenuItem>
+                <MudMenuItem Href="/hospital-journeys" Icon="@Icons.Material.Filled.AccountTree">Hospital journeys</MudMenuItem>
+            </MudMenu>
             <a href="/technology" class="nav-item-link">Technology</a>
             <a href="/guide" class="nav-item-link">User guide</a>
             <a href="/training" class="nav-item-link">Training</a>
@@ -28,8 +30,10 @@
         <MudNavMenu Dense="true">
             <MudNavLink Href="/" Icon="@Icons.Material.Filled.Home">Overview</MudNavLink>
             <MudNavLink Href="/features" Icon="@Icons.Material.Filled.LocalHospital">Platform capabilities</MudNavLink>
-            <MudNavLink Href="/clinical-workflow" Icon="@Icons.Material.Filled.MedicalServices">Doctor & clinical journey</MudNavLink>
-            <MudNavLink Href="/hospital-journeys" Icon="@Icons.Material.Filled.AccountTree">Hospital user journeys</MudNavLink>
+            <MudNavGroup Title="Journeys" Icon="@Icons.Material.Filled.AccountTree" Expanded="false">
+                <MudNavLink Href="/clinical-workflow" Icon="@Icons.Material.Filled.MedicalServices">Doctor &amp; clinical journey</MudNavLink>
+                <MudNavLink Href="/hospital-journeys" Icon="@Icons.Material.Filled.AccountTree">Hospital user journeys</MudNavLink>
+            </MudNavGroup>
             <MudNavLink Href="/technology" Icon="@Icons.Material.Filled.Memory">Technology stack</MudNavLink>
             <MudNavLink Href="/guide" Icon="@Icons.Material.Filled.MenuBook">User guide</MudNavLink>
             <MudNavLink Href="/training" Icon="@Icons.Material.Filled.OndemandVideo">Training videos</MudNavLink>
