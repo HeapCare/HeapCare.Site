@@ -9,10 +9,13 @@
         <nav class="desktop-nav" aria-label="Main navigation">
             <a href="/" class="nav-item-link">Overview</a>
             <a href="/features" class="nav-item-link">Platform</a>
-            <MudMenu Label="Journeys" Dense="true" AnchorOrigin="Origin.BottomLeft" TransformOrigin="Origin.TopLeft" Class="nav-item-link">
-                <MudMenuItem Href="/clinical-workflow" Icon="@Icons.Material.Filled.MedicalServices">Clinical journey</MudMenuItem>
-                <MudMenuItem Href="/hospital-journeys" Icon="@Icons.Material.Filled.AccountTree">Hospital journeys</MudMenuItem>
-            </MudMenu>
+            <div class="nav-dropdown">
+                <button type="button" class="nav-item-link nav-dropdown-trigger" aria-haspopup="true">Journeys ▾</button>
+                <div class="nav-dropdown-menu" role="menu">
+                    <a href="/clinical-workflow" role="menuitem">Clinical journey</a>
+                    <a href="/hospital-journeys" role="menuitem">Hospital journeys</a>
+                </div>
+            </div>
             <a href="/technology" class="nav-item-link">Technology</a>
             <a href="/guide" class="nav-item-link">User guide</a>
             <a href="/training" class="nav-item-link">Training</a>
